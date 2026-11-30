@@ -1,16 +1,20 @@
+import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sdk;
 
+import 'account_deletion.dart';
 import 'auth_gateway.dart';
 
-class SupabaseAuthGateway implements AuthGateway {
+class SupabaseAuthGateway implements AuthGateway, AccountDeletionGateway {
   SupabaseAuthGateway(
     this._auth, {
     this.redirectUrl,
     this.recoveryStore,
+    this.deletionEndpoint,
+    this.sessionStorage,
     bool recoveryPending = false,
   }) {
     if (recoveryPending) _recoveryPending = true;
@@ -31,6 +35,8 @@ class SupabaseAuthGateway implements AuthGateway {
   final sdk.GoTrueClient _auth;
   final String? redirectUrl;
   final RecoveryIntentStore? recoveryStore;
+  final SupabaseDeletionEndpoint? deletionEndpoint;
+  final sdk.LocalStorage? sessionStorage;
   bool _recoveryPending = false;
   final _changes = StreamController<AuthState>.broadcast();
   late final StreamSubscription<sdk.AuthState> _subscription;
@@ -170,6 +176,81 @@ class SupabaseAuthGateway implements AuthGateway {
     final store = recoveryStore;
     if (store != null) await _perform(() => store.write(pending));
     _recoveryPending = pending;
+  }
+
+  @override
+  Future<DeletionResult> deleteAccount({
+    required String accountId,
+    required String receipt,
+    required String password,
+    required String confirmation,
+  }) async {
+    final endpoint = deletionEndpoint;
+    final session = _auth.currentSession;
+    if (endpoint == null ||
+        session == null ||
+        currentAccount?.id != accountId) {
+      return DeletionResult.rejected;
+    }
+    return endpoint.submit(
+      accessToken: session.accessToken,
+      receipt: receipt,
+      password: password,
+      confirmation: confirmation,
+    );
+  }
+
+  @override
+  Future<void> restoreDeletionSession(
+    String accountId,
+    String email,
+    String password,
+  ) async {
+    _validate(email, password, isNew: false);
+    final existing = _auth.currentSession;
+    if (existing != null &&
+        !existing.isExpired &&
+        existing.user.id != accountId) {
+      throw const AuthFailure(AuthProblem.rejected);
+    }
+    final response = await _perform(
+      () => _auth.signInWithPassword(email: email.trim(), password: password),
+    );
+    final session = response.session;
+    if (session == null ||
+        _auth.currentSession?.accessToken != session.accessToken) {
+      throw const AuthFailure(AuthProblem.rejected);
+    }
+    if (session.user.id != accountId) {
+      await signOut();
+      throw const AuthFailure(AuthProblem.rejected);
+    }
+    await _acceptPasswordSession(session);
+    if (_auth.currentSession?.accessToken == session.accessToken) {
+      _emit(_stateForSession(session));
+    }
+  }
+
+  @override
+  Future<void> clearDeletedSession(String accountId) async {
+    if (_auth.currentSession?.user.id == accountId) {
+      try {
+        await signOut();
+      } on AuthFailure {
+        // GoTrue clears local state before attempting remote sign-out.
+        if (_auth.currentSession?.user.id == accountId) rethrow;
+      }
+    }
+    final storage = sessionStorage;
+    final persisted = await storage?.accessToken();
+    if (persisted != null) {
+      final session = sdk.Session.fromJson(
+        jsonDecode(persisted) as Map<String, dynamic>,
+      );
+      if (session?.user.id == accountId && _auth.currentSession == null) {
+        await storage!.removePersistedSession();
+      }
+    }
   }
 
   Future<void> dispose() async {

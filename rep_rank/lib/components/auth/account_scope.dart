@@ -10,6 +10,7 @@ class AccountScope {
   final Account account;
   final _cleanup = <AccountCleanup>[];
   bool _isActive = true;
+  Future<void>? _closing;
 
   bool get isActive => _isActive;
 
@@ -20,7 +21,11 @@ class AccountScope {
     _cleanup.add(callback);
   }
 
-  Future<void> close() async {
+  Future<void> close() => _closing ??= _drain().whenComplete(() {
+    _closing = null;
+  });
+
+  Future<void> _drain() async {
     _isActive = false;
     while (_cleanup.isNotEmpty) {
       await _cleanup.last();

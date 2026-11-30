@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'components/auth/account_deletion.dart';
 import 'components/auth/auth_gate.dart';
 import 'components/auth/privacy_acceptance.dart';
 import 'components/auth/supabase_auth_gateway.dart';
@@ -21,14 +22,24 @@ Future<void> main() async {
     return;
   }
   final recoveryStore = DeviceRecoveryIntentStore(config.url.origin);
+  final journal = DeviceDeletionJournal(config.url.origin);
+  final privacyStore = DevicePrivacyAcceptanceStore(config.url.origin);
+  final endpoint = SupabaseDeletionEndpoint(config.url, config.clientKey);
+  // Match the SDK's existing key so previously persisted sessions still restore.
+  final sessionStorage = SharedPreferencesLocalStorage(
+    persistSessionKey: 'sb-${config.url.host.split(".").first}-auth-token',
+  );
   final bool recoveryPending;
+  final DeletionIntent? pendingDeletion;
   try {
     recoveryPending = await recoveryStore.read();
+    pendingDeletion = await journal.read();
     await Supabase.initialize(
       url: config.url.toString(),
       publishableKey: config.clientKey,
       debug: false,
       authOptions: FlutterAuthClientOptions(
+        localStorage: sessionStorage,
         detectSessionInUri: config.redirectUrl != null,
         detectSessionInUriPredicate: config.matchesCallback,
       ),
@@ -47,13 +58,24 @@ Future<void> main() async {
     redirectUrl: config.redirectUrl,
     recoveryStore: recoveryStore,
     recoveryPending: recoveryPending,
+    deletionEndpoint: endpoint,
+    sessionStorage: sessionStorage,
   );
   runApp(
     MaterialApp(
       title: 'Rep Rank',
       home: AuthGate(
         gateway: gateway,
-        privacyStore: DevicePrivacyAcceptanceStore(config.url.origin),
+        privacyStore: privacyStore,
+        // U-7/T-5 approval and owner-provided SQLite purge are prerequisites.
+        deletion: AccountDeletionController(
+          gateway: gateway,
+          journal: journal,
+          checkReceipt: endpoint.status,
+          clearPrivacyReceipts: privacyStore.removeAccountReceipts,
+          purgeAccountFiles: null,
+          pending: pendingDeletion,
+        ),
         homeBuilder: (_, _, gateway) =>
             TemporaryAccountScreen(gateway: gateway),
       ),

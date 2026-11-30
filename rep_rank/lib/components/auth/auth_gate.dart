@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../ui/screens/temporary_auth_screens.dart';
+import 'account_deletion.dart';
+import 'account_deletion_view.dart';
 import 'account_scope.dart';
 import 'auth_gateway.dart';
 import 'privacy_acceptance.dart';
@@ -27,12 +29,14 @@ class AuthGate extends StatefulWidget {
     required this.privacyStore,
     required this.homeBuilder,
     this.policy,
+    this.deletion,
     this.authScreensBuilder = temporaryAuthScreens,
   });
 
   final AuthGateway gateway;
   final PrivacyAcceptanceStore privacyStore;
   final PrivacyPolicy? policy;
+  final AccountDeletionController? deletion;
   final AuthenticatedHomeBuilder homeBuilder;
   final AuthScreensBuilder authScreensBuilder;
 
@@ -90,8 +94,9 @@ class _AuthGateState extends State<AuthGate> {
     final account = _state.account;
     if (account != null &&
         _closing == null &&
+        widget.deletion?.pending == null &&
         widget.gateway.currentAccount?.id == account.id) {
-      _scope ??= AccountScope(account);
+      if (_scope?.isActive != true) _scope = AccountScope(account);
     }
   }
 
@@ -125,6 +130,21 @@ class _AuthGateState extends State<AuthGate> {
 
   @override
   Widget build(BuildContext context) {
+    final deletion = widget.deletion;
+    if (deletion == null) return _buildAuth(context);
+    return ListenableBuilder(
+      listenable: deletion,
+      builder: (context, _) {
+        if (deletion.pending != null) {
+          return PendingAccountDeletionScreen(controller: deletion);
+        }
+        _openScope();
+        return _buildAuth(context);
+      },
+    );
+  }
+
+  Widget _buildAuth(BuildContext context) {
     if (_closeFailed) {
       return Scaffold(
         body: Center(
@@ -139,7 +159,7 @@ class _AuthGateState extends State<AuthGate> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final scope = _scope;
-    if (scope == null) {
+    if (scope == null || !scope.isActive) {
       return widget.authScreensBuilder(
         context,
         widget.gateway,
@@ -148,7 +168,18 @@ class _AuthGateState extends State<AuthGate> {
       );
     }
     final policy = widget.policy;
-    if (policy == null) return TemporaryAccountScreen(gateway: widget.gateway);
+    if (policy == null) {
+      final deletion = widget.deletion;
+      return TemporaryAccountScreen(
+        gateway: widget.gateway,
+        accountAction:
+            deletion != null &&
+                deletion.enabled &&
+                deletion.purgeAccountFiles != null
+            ? AccountDeletionButton(controller: deletion, scope: scope)
+            : null,
+      );
+    }
     return _PrivacyGate(
       key: ValueKey((scope, policy.version)),
       accountId: scope.account.id,

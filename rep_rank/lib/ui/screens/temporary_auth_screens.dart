@@ -204,7 +204,12 @@ class _TemporaryAuthScreenState extends State<TemporaryAuthScreen> {
 }
 
 class TemporaryAccountScreen extends StatelessWidget {
-  const TemporaryAccountScreen({super.key, required this.gateway});
+  const TemporaryAccountScreen({
+    super.key,
+    required this.gateway,
+    this.accountAction,
+  });
+  final Widget? accountAction;
   final AuthGateway gateway;
 
   @override
@@ -218,6 +223,7 @@ class TemporaryAccountScreen extends StatelessWidget {
             'Signed in. Workout access is pending the privacy policy.',
           ),
           TemporarySignOutButton(gateway: gateway),
+          ?accountAction,
         ],
       ),
     ),

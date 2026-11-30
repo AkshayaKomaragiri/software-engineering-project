@@ -1,5 +1,7 @@
 # Native authentication verification
 
+See [Android authentication runtime verification](android-auth-verification.md) for emulator results and the remaining integration limitations.
+
 The Windows production release was built with the disposable loopback Supabase configuration and opened to the Rep Rank sign-in screen. The production app still uses its normal privacy gate and requires approved policy text to open the workout home.
 
 ## Windows results

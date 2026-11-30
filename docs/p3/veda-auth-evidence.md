@@ -1,12 +1,14 @@
 # Rep Rank P3 authentication evidence
 
+See [Android authentication runtime verification](android-auth-verification.md) for emulator results and the remaining integration limitations.
+
 November 30, 2026. Local feature branch `dev/rep-rank-auth-veda`, provisional baseline `dbda7af`. Auth implementation commit `5dce601`; real-provider and SQL suite commit `f7bd34c`. PR #25 preserves the original test inventory and the notes-prototype test sources in `15c3c8a` and `219a777`.
 
 ## Latest verification
 
 The 28-test run below is the initial draft-PR evidence. Commit `0301a9a` added T-AUTH-27 and the Windows native harness. The updated default suite passed **29 tests**, zero failed, with the opt-in provider suite skipped by design there. LCOV remained 412/458 lines and 189/225 branch records. T-AUTH-27 asserts a rapid A→B→A sequence drops stale private routes, rejects the intermediate account scope, and cleans the original scope exactly once. All 29 default tests assert behavior. A repeat of the local pgTAP suite passed all 65 assertions.
 
-The [native verification summary](native-auth-verification.md) records the full passing Windows auth case and three passing separate-process phases. T09 and T13 now have Windows authentication UI evidence as well as local provider evidence. The privacy home in that harness uses fixture text and real account-scoped persistence. Final policy, integrated workout routes, native recovery dispatch and restart during recovery, and Android/iOS device acceptance are separate pending checks. See the [conditional deletion proposal](account-deletion-proposal.md) for U-7/T-5 and the security and retry contract.
+The [native verification summary](native-auth-verification.md) records the full passing Windows auth case and three passing separate-process phases. T09 and T13 now have Windows authentication UI evidence as well as local provider evidence. The privacy home in that harness uses fixture text and real account-scoped persistence. Final policy, integrated workout routes, native recovery dispatch and restart during recovery, and iOS acceptance and full integrated mobile verification remain pending. Android emulator callback and recovery restart are covered in the Android follow-up. See the [conditional deletion proposal](account-deletion-proposal.md) for U-7/T-5 and the security and retry contract.
 
 ## 4.4 Initial results
 
@@ -46,17 +48,17 @@ LCOV contains 412 of 458 lines (90.0%) and 189 of 225 branch records (84.0%) hit
 
 ### 4.6 Testing limitations
 
-Fakes cannot verify Supabase password enforcement, email delivery or platform callback routing, secure JWT acceptance and expiry, device persistence failures, the actual SQL policies, or cross-account safety of future SQLite/sync implementations. The mocked confirmation and T09 behavior should be checked with a disposable real provider. Restart during an unfinished password recovery session also needs device verification. No Android or iOS execution was performed in this worktree. The Windows binary built successfully. A second release build with disposable local public client configuration launched and remained running for four seconds. This was a process smoke test.
+Fakes cannot verify Supabase password enforcement, email delivery or platform callback routing, secure JWT acceptance and expiry, device persistence failures, the actual SQL policies, or cross-account safety of future SQLite/sync implementations. The mocked confirmation and T09 behavior should be checked with a disposable real provider. Restart during an unfinished password recovery session also needs device verification. The original verification in this section preceded Android emulator execution. iOS remains pending. The Windows binary built successfully. A second release build with disposable local public client configuration launched and remained running for four seconds. This was a process smoke test.
 
 ### 4.7 Known gaps and §5 traceability
 
 | Requirement or decision | Design/code | Evidence and status | User effect / next evidence |
 |---|---|---|---|
-| FR-07 / UC-04 | Gateway registration and auth trigger | T-AUTH-05–07, 15 mocked; local SDK signup, profile and email confirmation passed. **PARTIAL** | Windows temporary registration passed. Repeat with final mobile UI. |
-| FR-08 / UC-05 | Auth gateway and gate | T-AUTH-01–04, 08, 16–17 mocked; local provider case passed. **PARTIAL** | Windows form and actual process restart passed. Repeat with the integrated workout home and mobile targets. |
+| FR-07 / UC-04 | Gateway registration and auth trigger | T-AUTH-05–07, 15 mocked; local SDK signup, profile and email confirmation passed. **PARTIAL** | Windows temporary UI and Android production registration passed. Final integrated UI remains pending. |
+| FR-08 / UC-05 | Auth gateway and gate | T-AUTH-01–04, 08, 16–17 mocked; local provider case passed. **PARTIAL** | Windows and Android emulator authentication and process restart passed. Integrated workout navigation and iOS remain pending. |
 | QR-01 / ADR-03 | Supabase SDK and protected API | Local PostgREST case passed. **OK locally** | Valid token returned 200 with one owned row. Invalid and expired tokens each returned 401. |
 | CON-02 / ADR-02 | Account scope, privacy gate, RLS migrations | T-AUTH-09, 10, 13, 14 mocked. T10/T11 passed locally at both SQL and API layers. **PARTIAL** | Confirm real A→logout→B isolation after SQLite and sync are connected, and insert approved policy text. |
-| CON-01 / ADR-04 | Flutter Android and iOS targets | **NO EVIDENCE** on mobile | Run both native targets and record rotation, links, startup and platform differences. |
+| CON-01 / ADR-04 | Flutter Android and iOS targets | **PARTIAL**. Android emulator authentication passed. | Integrated Android testing, release callback routing, and iOS remain pending. |
 | M10/U-7/T-5 | Account deletion | **PARTIAL**. Conditional implementation passed local endpoint and Flutter tests. | U-7/T-5 approval and owner-provided SQLite purge and sync cleanup remain pending. See [account deletion verification](account-deletion-implementation.md). |
 | U-6 / P2 §10.1 | Password recovery | Local email and PKCE password recovery passed. **PARTIAL** | Agree on final callback registration and verify native routing and restart on device. |
 
@@ -101,4 +103,4 @@ SDK restoration is exercised with a serialized real session. The separate Window
 
 Veda's local feature adds the Auth Gateway, temporary integration UI, privacy and cleanup boundaries, auth tests and the local SQL verification. Cite the auth implementation, verification and Windows harness commits and retain the existing prototype evidence under PR #25. For §8 write a personal account of the change and one verified correction in your own words. Draft §9 entry: Codex (API coding agent, November 2026) helped reconcile specifications, implement the auth slice and tests, and prepare the RLS checks and evidence. Verification used the actual branch and migrations, expanded suite output and LCOV, and clean static analysis. The SQL and provider cases were run against disposable local stacks. Integrated native and mobile acceptance remain pending. Appendix B still requires the later clean-clone transcript following Anshika's §3.1 on the release candidate.
 
-Next, verify the integrated workout home, native recovery callback delivery, and Android/iOS behavior. Connect policy text and account resources after David, Shreya and Anshika provide them. Update §§4.4, 4.7, 5.1 and 5.2 to match the release candidate.
+Next, verify the integrated workout home, release callback delivery, and iOS behavior. Connect policy text and account resources after David, Shreya and Anshika provide them. Update §§4.4, 4.7, 5.1 and 5.2 to match the release candidate.

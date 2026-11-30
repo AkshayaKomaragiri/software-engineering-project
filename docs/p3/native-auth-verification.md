@@ -27,6 +27,10 @@ The first harness attempts revealed an input timing issue. Refocusing the passwo
 3. In the fixture-policy harness, accept for account A, reload the same session, and verify the home reopens without a second prompt. Sign out and enter as B. B must see the acceptance prompt and no private A route. Attempt Back from the signed-out screen to confirm prior routes are gone.
 4. For recovery OS delivery, first register a callback for Windows and allowlist it in a disposable confirmation-on stack. Request recovery, open the Mailpit message, and confirm the link returns to the same app installation and opens only the reset form. Close before completing and restart. Confirm the restored recovery session remains outside the private home, then complete recovery and verify new credentials. Provider-only PKCE execution already passed. These steps verify Windows protocol dispatch and a process restart.
 
+## Android tooling
+
+Flutter detected Android SDK 36.1.0, Android Studio’s Java runtime, platform-tools, and the emulator binary. It found no attached device or configured AVD. The native APK attempts reached Gradle. Gradle installed NDK 28.2.13676358, Build-Tools 36.0.0 and platform revisions for API 36, 35 and 28 using licenses already recorded by the SDK. The latest Command-line Tools package did not match an existing recorded acceptance, so installation and legal review remain manual. No agreement was accepted on the user's behalf.
+
 ## Android prerequisites
 
 In Android Studio open **Tools → SDK Manager → SDK Tools**. Select **Android SDK Command-line Tools (latest)** and install the components Flutter reports missing. Review and accept applicable agreements yourself. Run `flutter doctor --android-licenses` and `flutter doctor -v`, then create and start an AVD in **Tools → Device Manager** or attach a USB-debugging device. Run `flutter devices` to confirm the target.

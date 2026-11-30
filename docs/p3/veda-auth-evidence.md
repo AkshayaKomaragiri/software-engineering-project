@@ -52,8 +52,8 @@ Fakes cannot verify Supabase password enforcement, email delivery or platform ca
 
 | Requirement or decision | Design/code | Evidence and status | User effect / next evidence |
 |---|---|---|---|
-| FR-07 / UC-04 | Gateway registration and auth trigger | T-AUTH-05–07, 15 mocked; local SDK signup, profile and email confirmation passed. **PARTIAL** | Repeat from the integrated native registration screen for T13. |
-| FR-08 / UC-05 | Auth gateway and gate | T-AUTH-01–04, 08, 16–17 mocked; local provider case passed. **PARTIAL** | Verify the integrated native screen and actual process restart for T09. |
+| FR-07 / UC-04 | Gateway registration and auth trigger | T-AUTH-05–07, 15 mocked; local SDK signup, profile and email confirmation passed. **PARTIAL** | Windows temporary registration passed. Repeat with final mobile UI. |
+| FR-08 / UC-05 | Auth gateway and gate | T-AUTH-01–04, 08, 16–17 mocked; local provider case passed. **PARTIAL** | Windows form and actual process restart passed. Repeat with the integrated workout home and mobile targets. |
 | QR-01 / ADR-03 | Supabase SDK and protected API | Local PostgREST case passed. **OK locally** | Valid token returned 200 with one owned row. Invalid and expired tokens each returned 401. |
 | CON-02 / ADR-02 | Account scope, privacy gate, RLS migrations | T-AUTH-09, 10, 13, 14 mocked. T10/T11 passed locally at both SQL and API layers. **PARTIAL** | Confirm real A→logout→B isolation after SQLite and sync are connected, and insert approved policy text. |
 | CON-01 / ADR-04 | Flutter Android and iOS targets | **NO EVIDENCE** on mobile | Run both native targets and record rotation, links, startup and platform differences. |
@@ -101,4 +101,4 @@ SDK restoration is exercised with a serialized real session. The separate Window
 
 Veda's local feature adds the Auth Gateway, temporary integration UI, privacy and cleanup boundaries, auth tests and the local SQL verification. Cite the auth implementation, verification and Windows harness commits and retain the existing prototype evidence under PR #25. For §8 write a personal account of the change and one verified correction in your own words. Draft §9 entry: Codex (API coding agent, November 2026) helped reconcile specifications, implement the auth slice and tests, and prepare the RLS checks and evidence. Verification used the actual branch and migrations, expanded suite output and LCOV, and clean static analysis. The SQL and provider cases were run against disposable local stacks. Integrated native and mobile acceptance remain pending. Appendix B still requires the later clean-clone transcript following Anshika's §3.1 on the release candidate.
 
-Next, verify the integrated native UI, including device persistence and OS callback delivery. Connect policy text and account resources after David, Shreya and Anshika provide them. Update §§4.4, 4.7, 5.1 and 5.2 to match the release candidate. December 7 presentation time is 1:40 p.m. Central.
+Next, verify the integrated workout home, native recovery callback delivery, and Android/iOS behavior. Connect policy text and account resources after David, Shreya and Anshika provide them. Update §§4.4, 4.7, 5.1 and 5.2 to match the release candidate.

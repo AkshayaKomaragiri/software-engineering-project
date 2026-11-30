@@ -40,3 +40,5 @@ The T01–T14 inventory above is the acceptance baseline. Keep the three notes-p
 | T14 | Newer vs. older changes to the same record should converge on the newer change, and independent additions should survive (ADR-02). Equal timestamps remain NONE pending an approved tie rule. | Revision contract and two-device run pending |
 
 Final acceptance rows require results from the integrated release where the scenario includes application interaction. Appendix B remains pending an integrated candidate and Anshika's clean-clone instructions.
+
+See [expanded workout fixtures](workout-acceptance-fixtures.md) for explicit values, deleted records, goal boundaries and distributed sync scenarios. The [P3 traceability and evidence handoff](veda-traceability.md) links approved requirements to implementation status and evidence.

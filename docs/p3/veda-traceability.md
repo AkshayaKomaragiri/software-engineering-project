@@ -1,0 +1,34 @@
+# P3 traceability and evidence handoff
+
+Baseline is the approved [P2 Team 3 final report](https://github.com/AkshayaKomaragiri/software-engineering-project/blob/6cd99b9/P2%20Team%203-Final.pdf), especially requirement tables in §3, use cases in §4, components in §6 and ADRs in §7. Status is scoped to verified pushed refs and the linked authentication feature branch. The team release itself has yet to be assembled.
+
+| Requirement or ADR | Design, implementation and test evidence | Status and gap |
+|---|---|---|
+| FR-01 workout entry | UC-01, Workout Logging. T01/T02 fixture oracles are in the [workout cases](workout-acceptance-fixtures.md). The backend contains workout tables. | NOT IMPLEMENTED in the inspected application. Integrated save and validation evidence pending. |
+| FR-02 history retained | UC-02 and ADR-02, WorkoutRecords. T03 fixture and the notes-only test at `219a777`. | NOT IMPLEMENTED in production. The component needs a restart test with the actual workout graph. |
+| FR-03 previous performance | UC-01 step 6 and A2. T04 workout fixture. | NOT IMPLEMENTED. Requires history query and filtering. |
+| FR-04 estimated 1RM | UC-03 and P2 Progress component. FR-04 formula and independently calculated T05 oracles. | NOT IMPLEMENTED in the inspected production app. |
+| FR-05 weekly workout goal | UC-06. `supabase/migrations/20261122172556_add_schema.sql` has the one-to-seven check. | PARTIAL. UI, goal service and boundary execution pending. |
+| FR-06 leaderboard | P2 explicitly excludes leaderboard. | NOT IMPLEMENTED, by approved scope. |
+| FR-07 account creation | UC-04, auth adapter, registration form and signup trigger. T13, T-AUTH-05–07/15, real-provider confirmation tests. Auth commits `5dce601`, `f7bd34c`. | PARTIAL at release level. Real provider acceptance exists. Final UI and mobile coverage remain. |
+| FR-08 authenticated private access | UC-05, `rep_rank/lib/components/auth/auth_gate.dart` and provider adapter. T09 and T-AUTH-01–04/08/16–17/24–26. | PARTIAL at release level. Mocked and real-provider evidence exists. Integrated workout navigation and mobile still need verification. |
+| FR-09 cross-device records | UC-05, ADR-02 local-first sync and ADR-03 Supabase. T06–T08, T14. | NOT IMPLEMENTED in the inspected app. Needs the actual storage and sync components and one agreed revision contract. |
+| FR-10 exercise search | UC-01 steps 3–5 and A1. T12 fixture. | NOT IMPLEMENTED. Browser prototype is interaction evidence only. |
+| QR-01 token verification | ADR-03, local PostgREST and real SDK. `rep_rank/test/local_provider/local_auth_test.dart` at `f7bd34c`. | OK on the verified local API. Valid accessed an owned row, invalid and expired returned 401. Repeat for the release environment if required. |
+| QR-02 cold start | P2 §3.2. | NO EVIDENCE. A launch smoke check lacks mobile timing and the required conditions. |
+| QR-03 complexity | P2 §3.2. Auth source review and clean Flutter analysis. | PARTIAL. Automated threshold evidence pending. |
+| QR-04 orientation and QR-05 touch targets | P2 §3.2. | NO EVIDENCE. Final mobile UI layout and interactive size checks pending. |
+| CON-01 and ADR-04 Flutter/mobile | Flutter targets and verified desktop build on the auth branch. | PARTIAL. Android and iOS acceptance requires actual devices. |
+| CON-02 confidentiality and ADR-03 | AuthGate, scoped privacy receipts, actual workout RLS migration and `supabase/tests/database/workout_rls.test.sql` at `f7bd34c`. T10/T11 real local SQL and API. | PARTIAL for the integrated application. Database ownership checks pass. Integrated SQLite/sync isolation, final privacy policy and deletion decision remain. |
+| CON-03 claims about estimated performance | P2 wording and FR-04. | NOT IMPLEMENTED. Verify final graph and explanatory wording together. |
+| ADR-01 layered mobile design | Auth Gateway and isolated UI, `rep_rank/lib/components/auth/`. | PARTIAL. Remaining layers and feature wiring are pending. |
+| ADR-02 latest edit and local-first durability | Approved design, T06–T08 and T14. | DRIFTS at the SQL contract boundary. Current migration has no revision field and tombstones leave children unchanged. Confirm the application filter, timestamp rules and deletion policy with owners. |
+
+## Contribution and report inputs
+
+- §0.2. Cite the original testing plan and prototype commits `15c3c8a` and `219a777`, then the production auth and verification commits above, draft PR #30, and fixture work on PR #25. List artifacts actually authored or verified.
+- §§4.1–4.3. Use the [plan](veda-testing-plan.md) and [fixtures](workout-acceptance-fixtures.md). Keep T01–T14, oracle sources, and honest NONE rows. The auth branch's `docs/p3/veda-auth-evidence.md` lists the scoped 4.4–4.7 results and auth test IDs.
+- §§5.1–5.2. Use the table above and update status when release evidence changes. No new orphan production feature was identified on the authentication branch.
+- §8. Veda should write the personal reflection in her own words. One candidate verified correction is the account-switch test observation timing, corrected before reporting the passing results.
+- §9. Record Codex use for the focused review, test harness, fixture oracles, and documentation. Verify the final text against commands, commit contents, and actual local outcomes. Keep prototype, 28 mocked tests, real-provider runs, policy assertions, and native tests as distinct evidence.
+- Appendix B. Pending a clean clone of an integrated release, with the documented instructions followed independently.

@@ -1,17 +1,44 @@
-# rep_rank
+# Rep Rank
 
-A new Flutter project.
+The production Flutter app is in this directory. The application is currently wired to the Auth Gateway and temporary integration screens. The workout home awaits the team UI and David's versioned privacy-policy text.
 
-## Getting Started
+## Local Windows setup
 
-This project is a starting point for a Flutter application.
+Use Flutter 3.50.1 with Dart 3.14.0, Windows desktop C++ build tools, and a session that permits Flutter to create plugin symlinks. If Flutter reports a symlink error, check Settings → System → Advanced → For developers → Developer Mode, then reopen a normal terminal and retry.
 
-A few resources to get you started if this is your first Flutter project:
+```powershell
+Set-Location rep_rank
+flutter pub get
+flutter analyze --no-pub
+flutter test --no-pub --reporter expanded
+flutter test --no-pub --coverage --branch-coverage --reporter expanded
+if (-not (Test-Path -LiteralPath .env)) {
+    Copy-Item -LiteralPath .env.example -Destination .env
+}
+git check-ignore -- .env
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Edit `.env` locally. Fill in the approved Supabase URL and a **publishable or legacy anon key** in `SUPABASE_ANON_KEY`. Do not put service-role, secret or administrative keys in app configuration. The launcher validates `.env` and copies only the supported public values into a temporary compiler configuration. Use it for builds that connect to Supabase. A plain build without defines shows the configuration screen.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```powershell
+dart run tool/flutter_with_auth_config.dart run -d windows
+dart run tool/flutter_with_auth_config.dart build windows
+```
+
+Set `SUPABASE_AUTH_REDIRECT_URL` only after the callback is registered for the target platform and allowlisted by Akshaya in the approved Supabase environment. The app accepts callbacks matching that scheme, authority and path. A confirmation email may use the provider's browser flow and require the user to return and sign in. A password recovery link needs the configured return path for in-app password change. The local provider test exercises email delivery and the SDK callback. Windows and mobile OS callback delivery still require device verification.
+
+## Team integration
+
+| Owner | Connection |
+|---|---|
+| Tanishq | Replace `AuthGate.authScreensBuilder` with a builder receiving `BuildContext`, `AuthGateway`, `AuthPhase`, and optional notice. Use gateway methods, `emailProblem`, `passwordProblem`, and `AuthFailure.problem.message`. Keep typed email on failure, disable submission while pending, and let the gate respond to auth events. The temporary screens live in `lib/ui/screens/temporary_auth_screens.dart`. |
+| David | Pass a versioned `PrivacyPolicy` and the workout entry via `AuthGate.homeBuilder`. The home builder receives context, `AccountScope` and gateway. Keep private routes in the supplied nested navigator. The gate mounts the home only after acceptance. Without policy text it enables sign-out from the temporary account screen and blocks workout access. |
+| Shreya | Use `scope.account.id` for the database filename, repository and caches. Call `scope.onClose` to close the handle and clear private state before starting work. Await outstanding operations and check `scope.isActive` before applying their results. |
+| Anshika | Scope sync jobs to the same UUID. Register the sync shutdown callback after database cleanup so shutdown runs first. Cancel retries, wait for in-flight work to settle and avoid starting calls or applying results once `scope.isActive` is false. Cleanup must be retryable. |
+| Akshaya | Share the approved endpoint and public key privately. Confirm signup and confirmation settings, redirect allowlist, intended app callback, and Android/iOS link registration with Tanishq. Verify the signup trigger with the workout migrations. |
+
+The public contract is in `lib/components/auth/auth_gateway.dart`. `Account` contains a required Supabase UUID in `id` and optional `email`. The gateway publishes phase changes through `states`. `currentAccount` returns null for signed-out, expired/restoring, confirmation-pending and recovery states. The app enforces eight characters for registration and password change. The checked-in local server setting is six. Sign-in preserves compatibility with existing passwords. No local or hosted server auth settings changed.
+
+Privacy acceptance uses shared preferences keyed by project, account and policy version. A new device or policy revision asks again. The final text and any requirement for server-side or cross-device receipts remain open. Account deletion is conditional under U-7/T-5. The migrations cascade from `auth.users` through profiles, goals, sessions, exercise logs and sets. A future reviewed backend endpoint must authenticate and remove only the caller, then coordinate stopping sync, closing SQLite and removing that account's local file and privacy receipt. The app currently provides logout and cleanup hooks.
+
+See [verification and P3 evidence](../docs/p3/veda-auth-evidence.md) for the remaining acceptance runs and the local SQL suite.

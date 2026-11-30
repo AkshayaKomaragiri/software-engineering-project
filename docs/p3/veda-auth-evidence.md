@@ -57,7 +57,7 @@ Fakes cannot verify Supabase password enforcement, email delivery or platform ca
 | QR-01 / ADR-03 | Supabase SDK and protected API | Local PostgREST case passed. **OK locally** | Valid token returned 200 with one owned row. Invalid and expired tokens each returned 401. |
 | CON-02 / ADR-02 | Account scope, privacy gate, RLS migrations | T-AUTH-09, 10, 13, 14 mocked. T10/T11 passed locally at both SQL and API layers. **PARTIAL** | Confirm real A→logout→B isolation after SQLite and sync are connected, and insert approved policy text. |
 | CON-01 / ADR-04 | Flutter Android and iOS targets | **NO EVIDENCE** on mobile | Run both native targets and record rotation, links, startup and platform differences. |
-| M10/U-7/T-5 | Account deletion | **NOT IMPLEMENTED** | Requires an approved server-side caller-scoped delete flow and coordination with local storage, privacy receipt removal and sync. |
+| M10/U-7/T-5 | Account deletion | **PARTIAL**. Conditional implementation passed local endpoint and Flutter tests. | U-7/T-5 approval and owner-provided SQLite purge and sync cleanup remain pending. See [account deletion verification](account-deletion-implementation.md). |
 | U-6 / P2 §10.1 | Password recovery | Local email and PKCE password recovery passed. **PARTIAL** | Agree on final callback registration and verify native routing and restart on device. |
 
 ## Local security and real-provider acceptance

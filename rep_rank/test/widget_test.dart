@@ -427,4 +427,46 @@ void main() {
     expect(find.text('Private first'), findsNothing);
     expect(find.text('Sign out'), findsOneWidget);
   });
+  testWidgets(
+    'CON-02 T-AUTH-27: rapid account return drops the old routes and cleans once',
+    (tester) async {
+      gateway.state = const AuthState.authenticated(first);
+      store.records.add((second.id, 'v1'));
+      final closed = Completer<void>();
+      final opened = <AccountScope>[];
+      var cleanupCalls = 0;
+      await mount(
+        tester,
+        attach: (scope) {
+          opened.add(scope);
+          if (opened.length == 1) {
+            scope.onClose(() async {
+              cleanupCalls++;
+              await closed.future;
+            });
+          }
+        },
+      );
+      await tap(tester, 'Details');
+      expect(find.text('Private detail'), findsOneWidget);
+
+      gateway.emit(const AuthState.authenticated(second));
+      gateway.emit(const AuthState.authenticated(first));
+      await tester.pump();
+      await tester.pump();
+      expect(cleanupCalls, 1);
+      expect(opened.single.isActive, isFalse);
+      expect(find.text('Private detail'), findsNothing);
+      expect(find.text('Private second'), findsNothing);
+
+      closed.complete();
+      await tester.pumpAndSettle();
+      expect(opened, hasLength(2));
+      expect(opened.last.account.id, first.id);
+      expect(opened.last.isActive, isTrue);
+      expect(cleanupCalls, 1);
+      expect(find.text('Private first'), findsOneWidget);
+      expect(find.text('Private detail'), findsNothing);
+    },
+  );
 }

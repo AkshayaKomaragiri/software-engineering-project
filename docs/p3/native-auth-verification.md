@@ -29,9 +29,11 @@ The first harness attempts revealed an input timing issue. Refocusing the passwo
 
 ## Android tooling
 
-Flutter detected Android SDK 36.1.0, Android Studio’s Java runtime, platform-tools, and the emulator binary. It found no attached device or configured AVD. The native APK attempts reached Gradle. Gradle installed NDK 28.2.13676358, Build-Tools 36.0.0 and platform revisions for API 36, 35 and 28 using licenses already recorded by the SDK. The latest Command-line Tools package did not match an existing recorded acceptance, so installation and legal review remain manual. No agreement was accepted on the user's behalf.
+Flutter detected Android SDK 36.1.0, Android Studio’s Java runtime, platform-tools, and the emulator binary. It found no attached device or configured AVD. The native APK attempts reached Gradle. Gradle installed NDK 28.2.13676358, Build-Tools 36.0.0 CMake 3.22.1, and platform revisions for API 36, 35 and 28 using licenses already recorded by the SDK. The latest Command-line Tools package did not match an existing recorded acceptance, so installation and legal review remain manual. No agreement was accepted on the user's behalf.
 
 The initial compile failed in `sign_in_with_apple` 5.0.0 because it references Flutter's removed Android `Registrar` API. Rep Rank imports neither that plugin nor its parent package, `supabase_auth_ui`. Removing the unused parent keeps the email/password gateway and clears the obsolete Google/Apple entries from the lockfile and tracked macOS plugin registrant.
+
+After the dependency fix in `b3ca3e7`, `flutter build apk --debug --no-pub` succeeded and produced `rep_rank/build/app/outputs/flutter-apk/app-debug.apk`. Signature verification passed with the installed build tools. The same dependency graph passed static analysis, all 29 default Flutter tests, and the repeat full native Windows case. No Android device or AVD was available, so on-device acceptance remains pending.
 
 ## Android prerequisites
 

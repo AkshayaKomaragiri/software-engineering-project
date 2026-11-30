@@ -2,7 +2,8 @@ param(
     [Parameter(Mandatory)][string]$Email,
     [Parameter(Mandatory)][ValidateSet('signup', 'recovery')][string]$Type,
     [string]$Serial = 'emulator-5554',
-    [switch]$ColdStart
+    [switch]$ColdStart,
+    [switch]$ReleaseFixture
 )
 
 $ErrorActionPreference = 'Stop'
@@ -12,6 +13,12 @@ if ($Email -notmatch '^[a-zA-Z0-9._+-]+@example\.com$') {
 $adb = Join-Path $env:LOCALAPPDATA 'Android/Sdk/platform-tools/adb.exe'
 $encodedQuery = [Uri]::EscapeDataString("to:$Email")
 $mailbox = "http://127.0.0.1:55424/view/latest.html?query=$encodedQuery"
+$expectedCallback = if ($ReleaseFixture) {
+    'https://rep-rank-callback.invalid/auth/callback'
+} else {
+    'reprank-dev://auth/callback'
+}
+$callbackPattern = '^' + [regex]::Escape($expectedCallback) + '\?code=[a-zA-Z0-9_-]+$'
 $link = $null
 for ($attempt = 0; $attempt -lt 20 -and !$link; $attempt++) {
     try {
@@ -39,8 +46,8 @@ try {
     try {
         $redirect = $response.Headers.Location.AbsoluteUri
         if ([int]$response.StatusCode -notin @(302, 303) -or
-            $redirect -notmatch '^reprank-dev://auth/callback\?code=[a-zA-Z0-9_-]+$') {
-            throw 'Expected an allowlisted, single-use PKCE debug callback.'
+            $redirect -notmatch $callbackPattern) {
+            throw 'Expected an allowlisted, single-use PKCE callback.'
         }
     } finally {
         $response.Dispose()
@@ -53,9 +60,13 @@ if ($ColdStart) {
     & $adb -s $Serial shell am force-stop com.example.rep_rank
     if ($LASTEXITCODE) { throw 'Could not stop Rep Rank before callback dispatch.' }
 }
+# The disposable HTTPS domain cannot publish Digital Asset Links. Scope the
+# intent to the package while still requiring Android to match its filter.
+$route = @()
+if ($ReleaseFixture) { $route = @('-p', 'com.example.rep_rank') }
 # Suppress Activity Manager's Intent echo, which contains the single-use code.
 $dispatch = & $adb -s $Serial shell am start -W -a android.intent.action.VIEW `
-    -c android.intent.category.BROWSABLE -d $redirect
+    -c android.intent.category.BROWSABLE @route -d $redirect
 $exitCode = $LASTEXITCODE
 if ($exitCode -or ( -not ($dispatch -match '^Status: ok')) -or
     ( -not ($dispatch -match '^Activity: com\.example\.rep_rank/'))) {

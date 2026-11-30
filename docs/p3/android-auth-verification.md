@@ -55,6 +55,6 @@ The cases used ADB input and UI Automator to check visible labels, with short in
 
 ## P3 scope and limitation L01
 
-**L01. The Android setup and authentication runtime blocker is closed for this emulator and scope.** Integrated mobile acceptance remains partial. The workout home, David's final policy, Shreya's SQLite purge and Anshika's sync teardown are outside the fixture. Production deletion stays disabled pending U-7/T-5. iOS and a signed Android release callback are pending.
+**L01. The Android setup and authentication runtime blocker is closed for this emulator and scope.** Integrated mobile acceptance remains partial. The workout home, David's final policy, Shreya's SQLite purge and Anshika's sync teardown are outside the fixture. Production deletion stays disabled pending U-7/T-5. The [Android release-mode follow-up](android-release-auth-verification.md) verified the runtime callback with a disposable provider. Production domain association, the distributed signing identity, and iOS remain pending.
 
 T09 and T13 now have Android production-entry UI evidence. FR-07/08 and CON-01 retain release-level gaps. CON-02 has Android emulator privacy and deletion fixture evidence in addition to existing local SQL/API evidence. T10/T11 and QR-01 keep their prior scoped results. Device login outcomes provide no new isolated token-oracle, official cold-start, orientation or touch-target measurements under QR-01/02/04/05. Appendix B still awaits the integrated release.

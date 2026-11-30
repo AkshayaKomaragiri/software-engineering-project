@@ -25,7 +25,9 @@ dart run tool/flutter_with_auth_config.dart run -d windows
 dart run tool/flutter_with_auth_config.dart build windows
 ```
 
-Set `SUPABASE_AUTH_REDIRECT_URL` only after the callback is registered for the target platform and allowlisted by Akshaya in the approved Supabase environment. The app accepts callbacks matching that scheme, authority and path. A confirmation email may use the provider's browser flow and require the user to return and sign in. A password recovery link needs the configured return path for in-app password change. The local provider test exercises email delivery and the SDK callback. Windows and mobile OS callback delivery still require device verification.
+Rep Rank targets Android and iOS. Windows builds are for development and supplementary testing. Set `SUPABASE_AUTH_REDIRECT_URL` to the exact callback allowlisted in the approved Supabase environment. Android release builds use an HTTPS callback with a dotted host, no explicit port and a literal non-root path. The release manifest takes its host and path from the same build define the Dart client uses. The domain must serve `/.well-known/assetlinks.json` with the final package ID and SHA-256 signing certificate fingerprint. Supply the Play App Signing fingerprint when that certificate signs the distributed APK. See [Android App Links configuration](https://developer.android.com/training/app-links/configure-assetlinks).
+
+Android debug builds use the disposable development scheme for local tests. A confirmation email may use a browser flow and require the user to return and sign in. In-app password recovery requires a working platform return path. iOS link registration and signed release acceptance remain separate checks.
 
 ## Team integration
 

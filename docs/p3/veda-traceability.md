@@ -19,10 +19,18 @@ Baseline is the approved [P2 Team 3 final report](https://github.com/AkshayaKoma
 | QR-03 complexity | P2 §3.2. Auth source review and clean Flutter analysis. | PARTIAL. Automated threshold evidence pending. |
 | QR-04 orientation and QR-05 touch targets | P2 §3.2. | NO EVIDENCE. Final mobile UI layout and interactive size checks pending. |
 | CON-01 and ADR-04 Flutter/mobile | Flutter targets and verified desktop build on the auth branch. | PARTIAL. Android and iOS acceptance requires actual devices. |
-| CON-02 confidentiality and ADR-03 | AuthGate, scoped privacy receipts, actual workout RLS migration and `supabase/tests/database/workout_rls.test.sql` at `f7bd34c`. T10/T11 real local SQL and API. | PARTIAL for the integrated application. Database ownership checks pass. Integrated SQLite/sync isolation, final privacy policy and deletion decision remain. |
+| CON-02 confidentiality and ADR-03 | AuthGate, scoped privacy receipts, actual workout RLS migration and `supabase/tests/database/workout_rls.test.sql` at `f7bd34c`. T10/T11 real local SQL and API. | PARTIAL for the integrated application. Database ownership checks pass. Integrated SQLite/sync isolation and final privacy policy remain. Conditional account deletion has local evidence below. |
 | CON-03 claims about estimated performance | P2 wording and FR-04. | NOT IMPLEMENTED. Verify final graph and explanatory wording together. |
 | ADR-01 layered mobile design | Auth Gateway and isolated UI, `rep_rank/lib/components/auth/`. | PARTIAL. Remaining layers and feature wiring are pending. |
 | ADR-02 latest edit and local-first durability | Approved design, T06–T08 and T14. | DRIFTS at the SQL contract boundary. Current migration has no revision field and tombstones leave children unchanged. Confirm the application filter, timestamp rules and deletion policy with owners. |
+
+## Conditional account deletion evidence
+
+| Decision or requirement | Verified evidence | Status |
+|---|---|---|
+| U-7/T-5 and CON-02 account deletion | Auth branch fbcd61d adds the Edge Function and additive receipt migration. 69664bd adds the Flutter gate, deletion coordinator, and 11 regression cases. Five disposable endpoint scenarios passed, including the caller-only cascade, other-account preservation, recovery of a lost acknowledgment, and stale-token denial. | PARTIAL. Implemented and verified locally. Approval, backend activation, SQLite purge, and production sync callbacks remain pending. |
+
+Static analysis was clean and the default Flutter suite passed 40 tests in the deletion round. The new deletion checks do not change the T01–T14 inventory or the previously reported 65 database assertions. See [account deletion implementation and verification](https://github.com/AkshayaKomaragiri/software-engineering-project/blob/eae8f6a/docs/p3/account-deletion-implementation.md) for commands, retry behavior and integration details.
 
 ## Contribution and report inputs
 

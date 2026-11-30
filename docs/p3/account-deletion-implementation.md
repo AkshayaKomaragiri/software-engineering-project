@@ -21,3 +21,60 @@ The Flutter suite runs in `rep_rank/` with `flutter analyze --no-pub` and `flutt
 The endpoint checks run in `supabase/tests/account_deletion_local.mjs` using the existing disposable loopback stack at port 55321. They create synthetic users and confirm that a valid request removes only the caller, its workout tree, and Auth sessions. They also verify anonymous and invalid-token denial, rejected password and injected target fields, cross-account isolation, receipt lookup and pending receipt reconciliation, and rejection of stale refresh or private operations. The shared catalog survives. Privileged container SQL is used to observe underlying cascade counts. Ordinary client API assertions use only the local public key and each fixture account’s own session.
 
 To reproduce, apply the additive migration only to the disposable database and copy the function into that stack’s `supabase/functions/delete-my-account/`. Serve it locally with `supabase functions serve delete-my-account --no-verify-jwt --env-file <local-test-file>`, where the local test file sets `REP_RANK_ACCOUNT_DELETION_ENABLED=true`. Supply that stack’s public key through `REP_RANK_PROVIDER_PUBLIC_KEY` and run `node --test supabase/tests/account_deletion_local.mjs` from the auth worktree. Stop the local Edge runtime after verification. Hosted deployment and Android, Windows native and storage/sync integration tests are outside this deletion run.
+
+
+## Integration contract and focused regression follow-up
+
+Commit 7003b38 rechecks the original authenticated account after the durable submission journal write. If the SDK changes accounts during that write, the controller sends no request, preserves the journal, and requires the original account to retry. The existing gateway identity check and server-side password proof remain in place.
+
+No production SQLite or sync implementation was located under the Flutter app roots of the fetched remote refs. The backend branch contains the cloud schema, and the spike storage/sync examples are separate. The existing interfaces are sufficient. Register cleanup before starting account-specific work and keep teardown retryable:
+
+~~~dart
+// Shreya opens the verified account's store and registers it first.
+scope.onClose(() => store.close());
+
+// Anshika registers sync second. AccountScope invokes this first.
+scope.onClose(() => sync.stopAndDrain());
+
+// In each sync completion, check before applying UI or storage effects.
+if (!scope.isActive) return;
+
+// Authentication wiring injects this owner-provided implementation.
+final PurgeAccountFiles purge = storageOwner.purgeClosedAccountFiles;
+~~~
+
+- **Shreya** supplies per-UUID closure and an idempotent purge of that account's closed database, its WAL/SHM files and any account-scoped local settings. A missing target file must be safe on retry. Never enumerate and clear every account's files.
+- **Anshika** stops scheduling, cancels retry timers and drains in-flight work before SQLite closes. Check the owning scope immediately before each local write or UI effect, including after awaited calls. A request sent before closure cannot be unsent; the remote provider still enforces the signed account.
+- **David** supplies the final versioned privacy policy based on the actual collected data and deletion/retention behavior. The gate and receipt store are ready to accept it.
+- **Tanishq** connects the account action to the existing controller and scope, retaining current-password proof, exact DELETE confirmation, the pending screen and the signed-out result.
+- **Akshaya** reviews the existing caller-only Edge Function, service-side configuration, the additive receipt migration and retention, and the final provider settings after U-7/T-5 approval. The Edge Function differs from the proposed Postgres-function default. Approval and integration verification are still prerequisites to enable production.
+
+### Real SQLite and simulated sync
+
+From rep_rank:
+
+~~~powershell
+flutter test --no-pub --reporter expanded test/account_deletion_test.dart
+flutter analyze --no-pub
+~~~
+
+**13 passed, zero failed; analysis clean.** These are the targeted deletion tests and include the 11 existing regressions. Two added cases at 7003b38 cover the journal-write account change and a real two-database SQLite fixture with simulated in-flight sync. In the second case, the scope invalidated before the simulated upload completed, the stale result was discarded, and SQLite closure preceded the only cloud gateway invocation. An injected purge failure retained the confirmed marker; retry removed only the target file and receipt without a receipt lookup or repeated delete. The second database, its setting, and its privacy receipt survived. SQLite is a dev dependency and both test implementations are confined to test code. This test simulates the gateway and sync; earlier disposable endpoint runs provide the cloud and authorization evidence.
+### Android restart after confirmed deletion
+
+Android 17 API 37 emulator-5554 used the existing isolated debug fixture and the disposable project on port 55321. After deletion, the sign-in screen returned. The process was force-stopped and relaunched without clearing app data. Activity Manager reported COLD, PIDs changed from 15410 to 15991, and the new process showed sign-in without restoring the deleted session, policy or pending screen. The deleted account's original credentials were rejected. The fixture reported scope closure, synthetic file removal and privacy receipt removal. This is separate from the on-disk SQLite regression above. The local Edge runtime was stopped afterward.
+
+From rep_rank, using the disposable Edge runtime setup above and a private define JSON with the public client key, endpoint http://10.0.2.2:55321, a unique REP_RANK_ANDROID_FIXTURE_ID and REP_RANK_ANDROID_DELETION_FIXTURE=true:
+
+~~~powershell
+flutter build apk --debug --target-platform android-x64 --target=integration_test/android_auth_fixture.dart "--dart-define-from-file=$fixtureDefines"
+$adb = Join-Path $env:LOCALAPPDATA 'Android/Sdk/platform-tools/adb.exe'
+& $adb -s emulator-5554 install -r build/app/outputs/flutter-apk/app-debug.apk
+& $adb -s emulator-5554 shell am start -W -n com.example.rep_rank/.MainActivity
+# Register a unique example.com account, accept the fixture policy, then delete.
+& $adb -s emulator-5554 shell pidof com.example.rep_rank
+& $adb -s emulator-5554 shell am force-stop com.example.rep_rank
+& $adb -s emulator-5554 shell am start -W -n com.example.rep_rank/.MainActivity
+& $adb -s emulator-5554 shell pidof com.example.rep_rank
+# Check signed-out UI and retry the deleted credential in the form.
+& $adb -s emulator-5554 logcat -d -s flutter:I | Select-String 'ANDROID_AUTH_FIXTURE:'
+~~~

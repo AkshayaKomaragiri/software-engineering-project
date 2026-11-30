@@ -104,3 +104,8 @@ SDK restoration is exercised with a serialized real session. The separate Window
 Veda's local feature adds the Auth Gateway, temporary integration UI, privacy and cleanup boundaries, auth tests and the local SQL verification. Cite the auth implementation, verification and Windows harness commits and retain the existing prototype evidence under PR #25. For §8 write a personal account of the change and one verified correction in your own words. Draft §9 entry: Codex (API coding agent, November 2026) helped reconcile specifications, implement the auth slice and tests, and prepare the RLS checks and evidence. Verification used the actual branch and migrations, expanded suite output and LCOV, and clean static analysis. The SQL and provider cases were run against disposable local stacks. Integrated native and mobile acceptance remain pending. Appendix B still requires the later clean-clone transcript following Anshika's §3.1 on the release candidate.
 
 Next, verify the integrated workout home, release callback delivery, and iOS behavior. Connect policy text and account resources after David, Shreya and Anshika provide them. Update §§4.4, 4.7, 5.1 and 5.2 to match the release candidate.
+
+
+## Deletion follow-up
+
+The [deletion integration and verification record](account-deletion-implementation.md) adds 13 targeted Flutter passes, including real SQLite and simulated sync cleanup, and a passing Android process-restart check after deletion. Production deletion remains disabled pending U-7/T-5 and actual integration. The earlier 40-test full default run remains historical evidence.

@@ -31,6 +31,8 @@ The first harness attempts revealed an input timing issue. Refocusing the passwo
 
 Flutter detected Android SDK 36.1.0, Android Studio’s Java runtime, platform-tools, and the emulator binary. It found no attached device or configured AVD. The native APK attempts reached Gradle. Gradle installed NDK 28.2.13676358, Build-Tools 36.0.0 and platform revisions for API 36, 35 and 28 using licenses already recorded by the SDK. The latest Command-line Tools package did not match an existing recorded acceptance, so installation and legal review remain manual. No agreement was accepted on the user's behalf.
 
+The initial compile failed in `sign_in_with_apple` 5.0.0 because it references Flutter's removed Android `Registrar` API. Rep Rank imports neither that plugin nor its parent package, `supabase_auth_ui`. Removing the unused parent keeps the email/password gateway and clears the obsolete Google/Apple entries from the lockfile and tracked macOS plugin registrant.
+
 ## Android prerequisites
 
 In Android Studio open **Tools → SDK Manager → SDK Tools**. Select **Android SDK Command-line Tools (latest)** and install the components Flutter reports missing. Review and accept applicable agreements yourself. Run `flutter doctor --android-licenses` and `flutter doctor -v`, then create and start an AVD in **Tools → Device Manager** or attach a USB-debugging device. Run `flutter devices` to confirm the target.

@@ -2,7 +2,13 @@
 
 November 30, 2026. Local feature branch `dev/rep-rank-auth-veda`, provisional baseline `dbda7af`. Auth implementation commit `5dce601`; real-provider and SQL suite commit `f7bd34c`. PR #25 preserves the original test inventory and the notes-prototype test sources in `15c3c8a` and `219a777`.
 
-## 4.4 Results
+## Latest verification
+
+The 28-test run below is the initial draft-PR evidence. Commit `0301a9a` added T-AUTH-27 and the Windows native harness. The updated default suite passed **29 tests**, zero failed, with the opt-in provider suite skipped by design there. LCOV remained 412/458 lines and 189/225 branch records. T-AUTH-27 asserts a rapid A→B→A sequence drops stale private routes, rejects the intermediate account scope, and cleans the original scope exactly once. All 29 default tests assert behavior. A repeat of the local pgTAP suite passed all 65 assertions.
+
+The [native verification summary](native-auth-verification.md) records the full passing Windows auth case and three passing separate-process phases. T09 and T13 now have Windows authentication UI evidence as well as local provider evidence. The privacy home in that harness uses fixture text and real account-scoped persistence. Final policy, integrated workout routes, native recovery dispatch and restart during recovery, and Android/iOS device acceptance are separate pending checks. See the [conditional deletion proposal](account-deletion-proposal.md) for U-7/T-5 and the security and retry contract.
+
+## 4.4 Initial results
 
 Environment: Windows 11 x64, Flutter stable 3.50.1, Dart 3.14.0, Visual Studio Build Tools 2026 18.9.2. The default Flutter suite uses deterministic fakes. A separate opt-in suite uses disposable local Supabase Auth and PostgREST.
 
@@ -89,10 +95,10 @@ $env:REP_RANK_PROVIDER_URL = 'http://127.0.0.1:55321'
 flutter test --no-pub --reporter expanded test/local_provider/local_auth_test.dart
 ```
 
-SDK restoration is exercised with a serialized real session. Native process restart, OS callback delivery, final privacy text and actual SQLite/sync isolation remain pending. T10/T11 have local database and API evidence. T09/T13 have local real-provider evidence and still need native acceptance. QR-03 received a focused source review and clean analysis. No numeric CI gate was run.
+SDK restoration is exercised with a serialized real session. The separate Windows harness completed native process restart checks for login and logout. OS callback delivery, restart during recovery, final privacy text and actual SQLite/sync isolation remain pending. T10/T11 have local database and API evidence. T09/T13 have local real-provider and Windows fixture-harness evidence. Integrated workout and mobile acceptance are pending. QR-03 received a focused source review and clean analysis. No numeric CI gate was run.
 
 ## Contribution and AI use
 
-Veda's local feature adds the Auth Gateway, temporary integration UI, privacy and cleanup boundaries, auth tests and the local SQL verification. Cite final commits once created and retain the existing prototype evidence under PR #25. For §8 write a personal account of the change and one verified correction in your own words. Draft §9 entry: Codex (API coding agent, November 2026) helped reconcile specifications, implement the auth slice and tests, and prepare the RLS checks and evidence. Verification used the actual branch and migrations, expanded suite output and LCOV, and clean static analysis. The SQL and provider cases were run against disposable local stacks. Integrated native and mobile acceptance remain pending. Appendix B still requires the later clean-clone transcript following Anshika's §3.1 on the release candidate.
+Veda's local feature adds the Auth Gateway, temporary integration UI, privacy and cleanup boundaries, auth tests and the local SQL verification. Cite the auth implementation, verification and Windows harness commits and retain the existing prototype evidence under PR #25. For §8 write a personal account of the change and one verified correction in your own words. Draft §9 entry: Codex (API coding agent, November 2026) helped reconcile specifications, implement the auth slice and tests, and prepare the RLS checks and evidence. Verification used the actual branch and migrations, expanded suite output and LCOV, and clean static analysis. The SQL and provider cases were run against disposable local stacks. Integrated native and mobile acceptance remain pending. Appendix B still requires the later clean-clone transcript following Anshika's §3.1 on the release candidate.
 
 Next, verify the integrated native UI, including device persistence and OS callback delivery. Connect policy text and account resources after David, Shreya and Anshika provide them. Update §§4.4, 4.7, 5.1 and 5.2 to match the release candidate. December 7 presentation time is 1:40 p.m. Central.

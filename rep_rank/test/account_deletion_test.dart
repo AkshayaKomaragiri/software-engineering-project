@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +15,7 @@ import 'package:rep_rank/components/auth/supabase_auth_gateway.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sdk;
 
 import 'auth_gateway_test.dart' as provider_fixtures;
+import 'support/deletion_sqlite_fixture.dart';
 import 'widget_test.dart' as auth_fixtures;
 
 const a = Account(id: 'account-a');
@@ -22,6 +24,7 @@ const b = Account(id: 'account-b');
 class MemoryJournal implements DeletionJournal {
   DeletionIntent? intent;
   bool failWrite = false;
+  void Function(DeletionIntent)? onWrite;
 
   @override
   Future<DeletionIntent?> read() async => intent;
@@ -30,6 +33,7 @@ class MemoryJournal implements DeletionJournal {
   @override
   Future<void> write(DeletionIntent value) async {
     if (failWrite) throw StateError('fixture write failure');
+    onWrite?.call(value);
     intent = value;
   }
 }
@@ -384,5 +388,86 @@ void main() {
     expect(provider.calls, hasLength(1));
     expect(provider.currentSession?.user.id, b.id);
     expect(jsonDecode(prefs.saved!)['user']['id'], b.id);
+  });
+
+  test(
+    'CON-02: account change while journaling cannot submit deletion',
+    () async {
+      final c = controller();
+      journal.onWrite = (intent) {
+        if (intent.stage == DeletionStage.submitted) gateway.currentAccount = b;
+      };
+      await start(c, AccountScope(a));
+      expect(gateway.targets, isEmpty);
+      expect(journal.intent?.stage, DeletionStage.submitted);
+      expect(c.message, contains('original authenticated account'));
+      expect(gateway.currentAccount, b);
+      expect(localPurges, isEmpty);
+
+      journal.onWrite = null;
+      gateway.currentAccount = a;
+      await c.retry(password: 'fixture', confirmation: deletionConfirmation);
+      expect(gateway.targets, [a.id]);
+      expect(journal.intent, isNull);
+    },
+  );
+
+  test('CON-02 U-7: drain sync before closing SQLite and retry only target cleanup', () async {
+    final directory = await Directory.systemTemp.createTemp('rr-delete-test-');
+    final fixture = DeletionSqliteFixture(directory)
+      ..open(a.id)
+      ..open(b.id);
+    addTearDown(() async {
+      fixture.dispose();
+      await directory.delete(recursive: true);
+    });
+    final privacy = DevicePrivacyAcceptanceStore(
+      'deletion-sqlite-fixture',
+      preferences: MemoryPreferences(),
+    );
+    await privacy.accept(a.id, 'v1');
+    await privacy.accept(b.id, 'v1');
+    final scope = AccountScope(a);
+    final syncing = fixture.upload(a.id, () => scope.isActive);
+    final closing = Completer<void>();
+    scope.onClose(() => fixture.close(a.id));
+    scope.onClose(() async {
+      closing.complete();
+      await syncing;
+    });
+    final c = AccountDeletionController(
+      gateway: gateway,
+      journal: journal,
+      checkReceipt: (_) async =>
+          throw StateError('Confirmed retry uses no network'),
+      clearPrivacyReceipts: privacy.removeAccountReceipts,
+      purgeAccountFiles: fixture.purge,
+      pending: null,
+      enabled: true,
+    );
+    addTearDown(c.dispose);
+
+    final deletion = start(c, scope);
+    await closing.future;
+    expect(scope.isActive, isFalse);
+    expect(gateway.targets, isEmpty);
+    expect(fixture.events, isEmpty);
+    fixture.uploadResult.complete();
+    await deletion;
+    expect(fixture.events, ['stale upload ignored', 'close account-a']);
+    expect(gateway.targets, [a.id]);
+    expect(gateway.currentAccount, isNull);
+    expect(c.pending?.stage, DeletionStage.confirmed);
+    expect(await fixture.file(a.id).exists(), isTrue);
+
+    await c.retry();
+    expect(gateway.targets, [a.id]);
+    expect(journal.intent, isNull);
+    expect(fixture.events.last, 'purge account-a');
+    expect(await fixture.file(a.id).exists(), isFalse);
+    expect(await fixture.file(b.id).exists(), isTrue);
+    expect(fixture.setting(b.id), b.id);
+    expect(await privacy.accepted(a.id, 'v1'), isFalse);
+    expect(await privacy.accepted(b.id, 'v1'), isTrue);
   });
 }

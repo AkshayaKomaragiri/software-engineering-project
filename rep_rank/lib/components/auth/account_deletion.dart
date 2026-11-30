@@ -177,6 +177,12 @@ class AccountDeletionController extends ChangeNotifier {
     }
     final firstRequest = intent.stage == DeletionStage.prepared;
     if (firstRequest) await _save(intent.at(DeletionStage.submitted));
+    // The journal write can yield while the SDK changes accounts.
+    if (!canSubmit) {
+      _message =
+          'The original authenticated account is required to submit deletion.';
+      return;
+    }
     final result = await gateway.deleteAccount(
       accountId: intent.accountId,
       receipt: intent.receipt,

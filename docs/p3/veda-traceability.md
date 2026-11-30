@@ -2,6 +2,8 @@
 
 Baseline is the approved [P2 Team 3 final report](https://github.com/AkshayaKomaragiri/software-engineering-project/blob/6cd99b9/P2%20Team%203-Final.pdf), especially requirement tables in §3, use cases in §4, components in §6 and ADRs in §7. Status is scoped to verified pushed refs and the linked authentication feature branch. The team release itself has yet to be assembled.
 
+See the [requirements compliance checklist](requirements-compliance-checklist.md) for exact baseline wording, all use cases and alternate flows, assigned owners, and P3 submission gaps.
+
 | Requirement or ADR | Design, implementation and test evidence | Status and gap |
 |---|---|---|
 | FR-01 workout entry | UC-01, Workout Logging. T01/T02 fixture oracles are in the [workout cases](workout-acceptance-fixtures.md). The backend contains workout tables. | NOT IMPLEMENTED in the inspected application. Integrated save and validation evidence pending. |

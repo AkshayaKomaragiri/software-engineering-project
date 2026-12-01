@@ -124,6 +124,70 @@ flutter build apk --debug --no-pub --target-platform android-x64 --target=integr
 
 In fixture A accept the synthetic policy and restart, then sign out. In fixture B accept its own policy and confirm deletion with valid password and DELETE. B is signed out and cannot sign back in. The log records closure and target receipt/file cleanup. A can still sign in with its receipt. The test did not use actual workout SQLite or sync. The local Edge runtime was stopped.
 
+### iOS setup, simulator debug and unsigned release (Nov 30, 2026)
+
+Authentication baseline `90e3458`, with the uncommitted iOS Debug callback registration applied for the follow-up. The Mac was an Apple Silicon MacBook (`Mac18,1`, macOS 27.2.1 build 26B7131), running Xcode 27.2 build 27B52, Flutter 3.50.1 and Dart 3.14.0. The simulator was iPhone 18 Pro on iOS 27.2. Xcode and Flutter detected the paired physical iPhone 15 on iOS 27.0.1 build 24A446.
+
+| Scope | Observed result |
+|---|---|
+| Host static analysis and existing test suite | Analysis clean. The baseline had 42 passing tests. The final default suite had 43 passing tests and skipped the opt-in host provider suite. Live provider behavior was tested separately on the simulator. |
+| iOS simulator, production entry point, Debug | Build and install succeeded. The app displayed [Rep Rank sign-in](evidence/ios/simulator-debug-launch.png) using a placeholder loopback configuration for the smoke check. |
+| iOS simulator, Debug development URL recognition | Before the patch, iOS rejected `reprank-dev://auth/callback` with Launch Services error 115. After the patch, the built plist advertises the scheme, Flutter's built-in link handler is disabled in Debug, and iOS [offered to open the link in Rep Rank](evidence/ios/simulator-debug-callback.png). This used a URL without an email token. |
+| iOS simulator, production entry point, Debug with real local Auth | A disposable registration reached the signed-in shell. Logout returned to sign-in, an incorrect password failed, and the corrected retry signed in. Workout access stayed gated by the pending team privacy policy. |
+| iOS simulator, existing native fixture, Debug | The Windows-named integration fixture also ran on iOS. The full case passed registration, logout, credential retry and separate account privacy receipts using real Supabase and iOS preferences. |
+| iOS simulator, Debug fixture restarts with app data retained | Three fresh app processes passed `persist`, `resume` and `signed-out`. An active session and accepted privacy receipt survived termination. A later process stayed signed out after logout. |
+| iOS simulator, Debug SDK and real mail | The confirmation project delivered signup and recovery mail to Mailpit. The iOS-hosted SDK exchanged both real PKCE codes, entered recovery, rejected the old password after rotation and accepted the replacement. The probe handed the URL to the SDK directly. |
+| iOS simulator, Debug production recovery restart | A production-entry wrapper used real confirmation and recovery mail and handed both URLs to the SDK. A fresh process with retained app data restored the unfinished reset screen. After reset, the old password failed and the replacement signed in. |
+| iOS simulator, separate deletion fixture, Debug | The approved local function deleted one synthetic account. The fixture opened the sign-in screen, closed the account scope and cleared the target receipt and synthetic file. With app data retained through a fresh process, the deleted login failed. The second account signed in with its receipt and retained access to its synthetic workout. The test-only Edge runtime was stopped after the check. |
+| Physical iPhone 15, production entry point, Debug launch | Personal Team signing installed Rep Rank. After trusting the development certificate on iOS, Flutter launched the app with the disposable primary API configuration and CoreDevice observed the Runner process. A Debug integration wrapper around `lib/main.dart` then registered a disposable account, restored the active session after app termination, signed out, rejected incorrect credentials and accepted the corrected retry. A third process stayed signed out after logout. |
+| Physical iPhone 15, native Debug email callbacks (Dec 1, 2026) | Real disposable signup and recovery mail arrived in local Mailpit. The host followed each verification URL locally and passed the resulting custom-scheme PKCE URL to the running app via CoreDevice. The production UI reached the signed-in shell for confirmation and the new-password screen for recovery. CoreDevice targeted the running bundle explicitly. After terminating the app with data retained, a fresh process restored the new-password screen, completed the reset, rejected the old password and accepted the replacement. |
+| Physical iPhone 15, signed Release startup (Dec 1, 2026) | Reused Personal Team signing through an external Xcode configuration. Flutter installed and launched the Release build, and CoreDevice observed its running process. This was a startup smoke test with a placeholder loopback configuration. This startup check preceded the local Release authentication probe below. |
+| Physical iPhone 15, signed Release authentication (Dec 1, 2026) | A temporary signed Release entry point used the production authentication gateway and an exact-host HTTP exception over the existing phone-only relay. Registration and logout passed, incorrect credentials were rejected, corrected credentials succeeded, and final logout cleared the session. The disposable backend showed one synthetic proof workout and zero remaining sessions for the synthetic account. The Release console omitted the completion marker. The proof workout and zero remaining sessions verified the assertions. The temporary entry point was removed, regular Release was rebuilt, and the rebuilt binary was checked for the private host and probe markers. Production HTTPS was outside this check. |
+| Physical iPhone 15, Debug privacy and deletion fixture (Dec 1, 2026) | Two disposable accounts each saw the test privacy gate before acceptance. The target was deleted with the test-only Edge Function. The fixture cleared its receipt and local file. After restart, the app was signed out, the deleted login was rejected, and the surviving account signed in without a new privacy prompt and retained its synthetic workout, and its local fixture file was present. Backend counts confirmed one survivor, zero target accounts and one surviving workout. The test-only function was stopped afterward. |
+| iOS device Debug and Release builds | Both compiled from `lib/main.dart` without signing. The Debug build includes the development scheme and iOS local-network permission description. The Release plist omits both. The signed Debug install and launch passed separately. |
+
+Run from `rep_rank/`. The placeholder below is used for compilation and launch smoke only.
+
+```sh
+flutter doctor -v
+flutter pub get
+flutter analyze --no-pub
+flutter test --no-pub --reporter expanded
+flutter build ios --simulator --debug --no-pub --target=lib/main.dart \
+  --dart-define=SUPABASE_URL=http://127.0.0.1:55321 \
+  --dart-define=SUPABASE_ANON_KEY=sb_publishable_local_smoke_only
+xcrun simctl install booted build/ios/iphonesimulator/Runner.app
+xcrun simctl launch booted com.example.repRank
+xcrun simctl openurl booted 'reprank-dev://auth/callback'
+flutter run -d "$IPHONE_ID" --debug --no-resident --no-pub --target=lib/main.dart \
+  --dart-define-from-file="$PHONE_PRIMARY_PUBLIC_DEFINES"
+flutter build ios --debug --no-codesign --no-pub --target=lib/main.dart \
+  --dart-define-from-file="$PHONE_PRIMARY_PUBLIC_DEFINES"
+flutter build ios --release --no-codesign --no-pub --target=lib/main.dart \
+  --dart-define=SUPABASE_URL=http://127.0.0.1:55321 \
+  --dart-define=SUPABASE_ANON_KEY=sb_publishable_local_smoke_only
+```
+
+For the Debug callback build, use port 55421 and add `--dart-define=SUPABASE_AUTH_REDIRECT_URL=reprank-dev://auth/callback`. The private simulator stacks used the checked-in migrations and Supabase CLI 3.4.0 with Docker Desktop engine 29.10.1. The initial Docker startup reported wildcard port publication despite the bridge setting. The stacks were stopped before synthetic accounts were created. The replacement containers ran on separate bridges with explicit loopback bindings for both APIs, Postgres and Mailpit. Only the approved, temporary physical-device API relay listened on the Mac's private address. A request from a source other than the phone was rejected.
+
+Run the native privacy fixture with the primary public-client define file. `--no-uninstall` is required when comparing distinct simulator processes while retaining app data. Flutter's default uninstall behavior removed the fixture's app data during the initial restart attempt.
+
+```sh
+flutter test -d "$SIMULATOR_ID" --no-pub --no-uninstall \
+  --dart-define-from-file="$PRIMARY_PUBLIC_DEFINES" \
+  integration_test/windows_auth_test.dart --reporter expanded
+
+# Repeat once for each phase, keeping FIXTURE_ID the same.
+xcrun simctl terminate "$SIMULATOR_ID" com.example.repRank
+flutter test -d "$SIMULATOR_ID" --no-pub --no-uninstall \
+  --dart-define-from-file="$PRIMARY_PUBLIC_DEFINES" \
+  --dart-define=REP_RANK_RESTART_PHASE="$PHASE" \
+  --dart-define=REP_RANK_RESTART_FIXTURE="$FIXTURE_ID" \
+  integration_test/windows_auth_test.dart --reporter expanded
+```
+
+The production, mail and deletion probes used temporary integration wrappers around the existing production entry point, mail helper and disposable deletion fixture. The simulator target was selected with `flutter test -d "$SIMULATOR_ID" --no-pub --no-uninstall --reporter expanded`. Use separate public define files for the two local projects. The deletion probe enabled the server flag only in the primary local Edge runtime and imported the existing deletion fixture with its iOS simulator loopback guard. SDK code exchange and the OS scheme prompt were tested independently. Production Universal Links and Release authentication over production HTTPS remain unverified. The physical privacy and deletion checks used synthetic fixture data. Integrated workout, privacy policy, SQLite purge and sync teardown remain outside this smoke check.
+
 ## Factual prompts for Veda's own §8 entry
 
 | Evidence-backed example | What can be verified | Question to answer personally |

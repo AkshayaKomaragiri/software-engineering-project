@@ -26,14 +26,14 @@ Evidence snapshot: approved [P2](https://github.com/AkshayaKomaragiri/software-e
 | T10 | B reads A's private workout | B cannot retrieve A's row. A can still retrieve it. | QR-01; CON-02; QAS-02; ADR-03 | **Pass, local SQL/API.** B saw 0 of 1 matching rows; A saw 1. Integrated device isolation pending. |
 | T11 | B inserts a workout owned by A | Reject the write and preserve A's existing records. | CON-02; QAS-02; ADR-03 | **Pass, local SQL/API.** Cross-owner insert returned SQLSTATE `42501`. A still saw its one matching row. |
 | T12 | Search and select an exercise by name | Find and select the matching catalog exercise. | FR-10; UC-01 (3)–(5) | Not run. |
-| T13 | Register with a valid email | Provider creates the account. With confirmation enabled, local email confirms it and opens authenticated state. | FR-07; UC-04; ADR-03 | **Pass, auth component.** Real provider and Android debug/release-mode fixture confirmation. Final distributed route and iOS pending. |
+| T13 | Register with a valid email | Provider creates the account. With confirmation enabled, local email confirms it and opens authenticated state. | FR-07; UC-04; ADR-03 | **Pass, auth component.** Real provider and Android debug/release-mode fixture confirmation. Physical iPhone local registration and confirmation passed. Final distributed routes remain pending. |
 | T14 | Change a record offline on two devices | Both devices converge on the later edit. Independently created records survive. | ADR-02; P2 Q-02 | Not run. Equal timestamps remain unspecified. |
 
 ## 4.4 Results
 
 | Template field | Recorded result |
 |---|---|
-| Tests written / passing / failing | Last full default auth suite: **40 passed, 0 failed**, including **11 deletion regressions**, with one opt-in provider suite skipped by design. Historical baseline **28 passed**, then **29** after T-AUTH-27. Separately: **2 real-provider cases passed** across two configurations. **65/65 pgTAP assertions passed** on the actual local schema. **5/5 deletion endpoint scenarios passed** (Node counted 6 including the parent suite). Windows: **1 full native harness case and 3 separate-process phases passed**, supplementary. Android: debug and isolated release-mode auth runtime completed on emulator-5554, including real mail delivery and restart during recovery. Isolated Android policy/deletion fixture passed, including a cold restart that stayed signed out and denial of the deleted credentials. Follow-up: **13 targeted deletion tests passed, 0 failed** at 7003b38. These results are separate from integrated acceptance. |
+| Tests written / passing / failing | Latest full default auth suite: **43 passed, 0 failed**, with one opt-in provider suite skipped by design. The earlier deletion round had **40 passes**, including **11 deletion regressions**. Historical baseline **28 passed**, then **29** after T-AUTH-27. Separately: **2 real-provider cases passed** across two configurations. **65/65 pgTAP assertions passed** on the actual local schema. **5/5 deletion endpoint scenarios passed** (Node counted 6 including the parent suite). Windows: **1 full native harness case and 3 separate-process phases passed**, supplementary. Android: debug and isolated release-mode auth runtime completed on emulator-5554, including real mail delivery and restart during recovery. Isolated Android policy/deletion fixture passed, including a cold restart that stayed signed out and denial of the deleted credentials. Follow-up: **13 targeted deletion tests passed, 0 failed** at 7003b38. Physical iPhone authentication, local callbacks and privacy/deletion fixtures passed. Signed Release authenticated against the disposable backend. These results are separate from integrated acceptance. |
 | How the suite is run | In `rep_rank/`, `flutter test --no-pub --reporter expanded` and `flutter analyze --no-pub`. Then run local-provider tests with `flutter test --no-pub --reporter expanded test/local_provider/local_auth_test.dart` against each disposable config. Run the pgTAP script through `docker exec … psql` and the deletion scenarios through `node --test supabase/tests/account_deletion_local.mjs` from the project root. Exact setup, full commands and Android/Windows reproduction are in the [evidence notes](veda-p3-evidence-notes.md). |
 | Any test that is flaky, and why | No recurring flakiness recorded in final runs. The first account-switch widget assertion sampled before the queued rebuild, and the Windows fixture initially submitted before replacement password text settled. The harness changes advanced the frame with cleanup held and refocused/waited before retry, respectively. |
 | Defects these tests actually found | Android debug had no matching auth callback activity; `dac5035` added its exact route. Release lacked an HTTPS auth App Link; `6f8b0af` supplied host/path from the callback build define. Android debug build initially failed on an obsolete Apple plugin; `b3ca3e7` removed its unused parent dependency. The first release build reused a stale debug plugin registrant; rebuilding with normal dependency refresh succeeded. SQL probing found owner hard deletes permitted and session tombstones leaving child rows unchanged; the local suite records behavior, and the sync/storage contract remains open. Deletion submission now rechecks identity after the asynchronous journal write (7003b38). No issue number is asserted where the evidence only names a commit or run. |
@@ -45,7 +45,7 @@ L01 is the existing identifier. L02–L05 label the remaining gaps in this draft
 | ID | What is wrong | Effect on the user | Why it is still here |
 |---|---|---|---|
 | L01 | Android auth runtime setup blocker **closed** on emulator-5554. Distributed HTTPS App Link association is still unverified. | Emulator sign-in, confirmation and recovery work in the recorded configs. A production mail link might stay in the browser until association is configured. | Need approved HTTPS domain/path, final package ID, signing certificate fingerprint in `assetlinks.json` and provider allowlist. Windows is supplementary. |
-| L02 | iOS and integrated mobile acceptance are pending. | iOS sign-in and callbacks, and full workout navigation on both platforms, are unverified. | Need an iOS test environment and integrated candidate. |
+| L02 | Integrated mobile acceptance and production callbacks are pending. | Physical iPhone authentication and local callbacks passed. Full workout navigation on both platforms and production iOS Universal Links remain unverified. | Need the integrated candidate and approved production callback configuration. |
 | L03 | Final privacy policy, account-scoped SQLite and sync teardown are unverified. Production account deletion is disabled. | Workout access remains policy-gated. Android fixture proves sign-out and restart. A separate real SQLite fixture proves target-only cleanup and preserved settings/receipts. Actual workout data isolation and device file purge still need evidence. | Requires David's policy, Shreya's SQLite lifecycle and Anshika's sync hooks. Production deletion also requires U-7/T-5 approval. |
 | L04 | Workout, history, progress, catalog and cross-device flows lack integrated evidence. SQL revisions and tombstone treatment drift from the local-first design. | Reliable offline saves, history, estimates and two-device convergence are unverified. A parent tombstone alone leaves child rows present. | Component handoffs and a reviewed data and conflict contract are pending. |
 | L05 | No verified complexity gate, controlled startup benchmark or primary-screen orientation/touch-target sweep. | Maintainability and mobile usability thresholds cannot be claimed. | Requires CI threshold tooling, supported device profiles and final screens. |
@@ -95,7 +95,7 @@ Code links carry the full repository path and exact line at `6f8b0af` unless the
 | FR-04 | No estimates or progress graph | Check formula, daily maxima, dates and selected exercise on real graph. |
 | FR-05 | Goal UI and persistence unverified | Decide optional scope; check 0/1/7/8 and persisted goal 4. |
 | FR-06 | Approved scope exclusion | Record in §2.2. |
-| FR-07 | Component passes; final app and iOS open | Verify delivered sign-up UI and distributed callback. |
+| FR-07 | Component passes on Android and iPhone; final integrated app open | Verify delivered sign-up UI and distributed callback. |
 | FR-08 | Actual private workout routes unverified | Verify integrated gating, session restore and logout on both targets. |
 | FR-09 | Relational sync absent from inspected app | Show actual workouts across devices, retry and conflict convergence. |
 | FR-10 | No production catalog selection | Resolve catalog identity; verify match, no match and retry. |
@@ -104,17 +104,17 @@ Code links carry the full repository path and exact line at `6f8b0af` unless the
 | QR-03 | Numeric CI gate absent from evidence | Configure and demonstrate CI threshold at 10/11. |
 | QR-04 | Landscape behavior unverified | Rotate and exercise final screens. |
 | QR-05 | Touch accessibility unverified | Record measurement method and verify primary touch targets. |
-| CON-01 | iOS and signed Android production route open | Use final signing/domain config and verify an integrated mobile build. |
+| CON-01 | Integrated iOS acceptance and signed Android production route open | Use final signing/domain config and verify an integrated mobile build. |
 | CON-02 | Final policy and persistent isolation open | Wire policy and actual SQLite/sync hooks, then exercise account switch. |
 | CON-03 | Final estimate wording open | Review chart and promotional text; describe estimate, not fitness assessment. |
 | ADR-01 | Production layers unassembled | Wire approved service boundaries and declare deviations. |
 | ADR-02 | No stable revision/tombstone contract | Approve field mapping, revision rules and conflict/acknowledgment tests. |
 | ADR-03 | Workout sync and deployed config open | Verify release provider, protected data and runtime sync. |
-| ADR-04 | iOS support unverified | Run the shared integrated build on both mobile platforms. |
+| ADR-04 | Physical iPhone component verified; integrated mobile support open | Run the shared integrated build on both mobile platforms. |
 | QAS-01 | Conditioned latency evidence missing | Capture supported device and network profile with all launch times. |
 | QAS-02 | Local security passes; final environment not tested | Repeat counts and positive control on production-equivalent stack. |
 | QAS-03 | Automatic PR enforcement unverified | Prove CI passes 10 and rejects 11. |
-| U-6 | Open decision; distributed route and iOS unverified | Record approval and verify final callback configuration. |
+| U-6 | Open decision; production callback routes unverified | Record approval and verify final callback configuration. |
 | U-7/T-5 | Production disabled; actual local purge unverified | Keep disabled until approval and test owner-provided SQLite/sync hooks. |
 
 ## 9 AI-use log

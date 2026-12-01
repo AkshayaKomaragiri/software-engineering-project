@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kDebugMode, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -12,7 +14,12 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final SupabaseConfig config;
   try {
-    config = SupabaseConfig.fromEnvironment();
+    config = SupabaseConfig.fromEnvironment(
+      iosDebugApiHost:
+          kDebugMode && !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
+          ? const String.fromEnvironment('REP_RANK_IOS_DEV_API_HOST')
+          : '',
+    );
   } on FormatException {
     runApp(
       const _StartupError(

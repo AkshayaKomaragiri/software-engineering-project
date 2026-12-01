@@ -16,21 +16,24 @@ class SupabaseConfig {
         incoming.path == expected.path;
   }
 
-  factory SupabaseConfig.fromEnvironment() => SupabaseConfig.parse(
-    const String.fromEnvironment('SUPABASE_URL'),
-    const String.fromEnvironment('SUPABASE_ANON_KEY'),
-    redirectUrl: const String.fromEnvironment('SUPABASE_AUTH_REDIRECT_URL'),
-  );
+  factory SupabaseConfig.fromEnvironment({String iosDebugApiHost = ''}) =>
+      SupabaseConfig.parse(
+        const String.fromEnvironment('SUPABASE_URL'),
+        const String.fromEnvironment('SUPABASE_ANON_KEY'),
+        redirectUrl: const String.fromEnvironment('SUPABASE_AUTH_REDIRECT_URL'),
+        iosDebugApiHost: iosDebugApiHost,
+      );
 
   factory SupabaseConfig.parse(
     String url,
     String key, {
     String redirectUrl = '',
+    String iosDebugApiHost = '',
   }) {
     final endpoint = Uri.tryParse(url.trim());
     final clientKey = key.trim();
     if (endpoint == null ||
-        !_isEndpoint(endpoint) ||
+        !_isEndpoint(endpoint, iosDebugApiHost) ||
         !_isClientKey(clientKey)) {
       throw const FormatException(
         'Enter a Supabase URL and a public client key.',
@@ -57,17 +60,33 @@ bool _isCallback(Uri? uri) =>
     !uri.hasFragment &&
     !uri.hasQuery;
 
-bool _isEndpoint(Uri uri) {
+bool _isEndpoint(Uri uri, String iosDebugApiHost) {
   const localHosts = {'localhost', '127.0.0.1', '::1', '10.0.2.2'};
+  final isDebugApi = uri.host == iosDebugApiHost && _isPrivateIpv4(uri.host);
   final supportedScheme =
       uri.scheme == 'https' ||
-      (uri.scheme == 'http' && localHosts.contains(uri.host));
+      (uri.scheme == 'http' && (localHosts.contains(uri.host) || isDebugApi));
   return supportedScheme &&
       uri.host.isNotEmpty &&
       uri.userInfo.isEmpty &&
       !uri.hasQuery &&
       !uri.hasFragment &&
       (uri.path.isEmpty || uri.path == '/');
+}
+
+bool _isPrivateIpv4(String host) {
+  final octets = host.split('.');
+  if (octets.length != 4 ||
+      octets.any(
+        (octet) => !RegExp(r'^(0|[1-9][0-9]{0,2})$').hasMatch(octet),
+      )) {
+    return false;
+  }
+  final bytes = octets.map(int.parse).toList();
+  return bytes.every((byte) => byte <= 255) &&
+      (bytes[0] == 10 ||
+          (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31) ||
+          (bytes[0] == 192 && bytes[1] == 168));
 }
 
 bool _isClientKey(String key) {

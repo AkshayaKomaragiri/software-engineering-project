@@ -263,6 +263,41 @@ void main() {
     );
   });
 
+  test('iOS debug API opt-in accepts only the exact private IPv4 host', () {
+    const key = 'sb_publishable_fixture';
+    const host = '192.168.4.10';
+    expect(
+      SupabaseConfig.parse(
+        'http://$host:55321',
+        key,
+        iosDebugApiHost: host,
+      ).url.host,
+      host,
+    );
+    expect(
+      () => SupabaseConfig.parse('http://$host:55321', key),
+      throwsFormatException,
+    );
+    expect(
+      () => SupabaseConfig.parse(
+        'http://192.168.4.11:55321',
+        key,
+        iosDebugApiHost: host,
+      ),
+      throwsFormatException,
+    );
+    for (final invalid in ['8.8.8.8', '172.32.0.1', '192.168.4.256']) {
+      expect(
+        () => SupabaseConfig.parse(
+          'http://$invalid:55321',
+          key,
+          iosDebugApiHost: invalid,
+        ),
+        throwsFormatException,
+      );
+    }
+  });
+
   test('ADR-03 T-AUTH-20: accepts public keys and rejects missing or privileged configuration', () {
     String token(String role) =>
         'fixture.${base64UrlEncode(utf8.encode(jsonEncode({'role': role})))}.fixture';

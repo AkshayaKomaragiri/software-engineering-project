@@ -1,6 +1,10 @@
 # Rep Rank
 
-The production Flutter app is in this directory. The application is currently wired to the Auth Gateway and temporary integration screens. The workout home awaits the team UI and David's versioned privacy-policy text.
+The production Flutter app is in this directory. Its authentication and Account
+screens use the Auth Gateway. The workout UI and 80-exercise catalog live in
+`lib/workout/` and use account-scoped service adapters. The production entry
+point keeps workout access closed until the reviewed privacy policy and owner
+adapters are supplied.
 
 ## Local Windows setup
 
@@ -33,11 +37,25 @@ Android debug builds use the disposable development scheme for local tests. A co
 
 | Owner | Connection |
 |---|---|
-| Tanishq | Replace `AuthGate.authScreensBuilder` with a builder receiving `BuildContext`, `AuthGateway`, `AuthPhase`, and optional notice. Use gateway methods, `emailProblem`, `passwordProblem`, and `AuthFailure.problem.message`. Keep typed email on failure, disable submission while pending, and let the gate respond to auth events. The temporary screens live in `lib/ui/screens/temporary_auth_screens.dart`. |
-| David | Pass a versioned `PrivacyPolicy` and the workout entry via `AuthGate.homeBuilder`. The home builder receives context, `AccountScope` and gateway. Keep private routes in the supplied nested navigator. The gate mounts the home only after acceptance. Without policy text it enables sign-out from the temporary account screen and blocks workout access. |
-| Shreya | Use `scope.account.id` for the database filename, repository and caches. Call `scope.onClose` to close the handle and clear private state before starting work. Await outstanding operations and check `scope.isActive` before applying their results. |
-| Anshika | Scope sync jobs to the same UUID. Register the sync shutdown callback after database cleanup so shutdown runs first. Cancel retries, wait for in-flight work to settle and avoid starting calls or applying results once `scope.isActive` is false. Cleanup must be retryable. |
+| Tanishq | `lib/rep_rank_app.dart` composes the final auth screens with Veda's gate. `lib/workout/workout_home.dart` exposes the signed-in shell, catalog, appearance settings, workout flows, and Account UI. |
+| David | Supply a versioned `PrivacyPolicy` and implement or adapt `WorkoutLoggingService` and `WeeklyGoalService` in the workout owner factory. Agree the aggregate entry mapping with Laxmi before persisting data. |
+| Shreya | Supply the Progress screen through `progressBuilder`. Use `scope.account.id` for SQLite files, repositories and caches. Register storage cleanup on `scope.onClose` before starting account work. |
+| Anshika | Supply a scoped `SyncService`. Register sync cancellation and drain after database cleanup so shutdown runs first. Avoid starting new calls or applying results after the scope closes. |
 | Akshaya | Share the approved endpoint and public key privately. Confirm signup and confirmation settings, redirect allowlist, intended app callback, and Android/iOS link registration with Tanishq. Verify the signup trigger with the workout migrations. |
+
+`RepRankApp.workoutServicesBuilder(scope, auth)` accepts a synchronous or
+asynchronous `WorkoutUiServices` factory. It starts only after the gate accepts
+the policy. Return services bound to the same scope and gateway. The factory
+owns cleanup of its adapters and underlying handles. Register close callbacks
+before I/O and check account activity after asynchronous operations. Pass
+Shreya's screen through `RepRankApp.progressBuilder(context, services)`. Routes
+inside the workout shell use AuthGate's private navigator.
+
+The UI contracts are in `lib/workout/components/service_contracts.dart`.
+The current UI captures one weight, set count and rep count per entry. If the
+team selects per-set storage, resolve round-trip and editing behavior for
+uneven sets before connecting an adapter. The shared UI does not touch SQLite
+or Supabase. Exercise artwork is bundled with [credits](assets/exercises/NOTICE.md).
 
 The public contract is in `lib/components/auth/auth_gateway.dart`. `Account` contains a required Supabase UUID in `id` and optional `email`. The gateway publishes phase changes through `states`. `currentAccount` returns null for signed-out, expired/restoring, confirmation-pending and recovery states. The app enforces eight characters for registration and password change. The checked-in local server setting is six. Sign-in preserves compatibility with existing passwords. No local or hosted server auth settings changed.
 

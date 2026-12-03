@@ -301,6 +301,10 @@ AuthProblem authProblemFor(Object error) {
     return AuthProblem.offline;
   }
   if (error is! sdk.AuthException) return AuthProblem.unavailable;
+  return _providerAuthProblem(error);
+}
+
+AuthProblem _providerAuthProblem(sdk.AuthException error) {
   final status = int.tryParse(error.statusCode ?? '');
   if (status != null && status >= 500) return AuthProblem.unavailable;
   return switch (error.code) {

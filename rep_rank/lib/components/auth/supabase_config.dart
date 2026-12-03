@@ -61,17 +61,20 @@ bool _isCallback(Uri? uri) =>
     !uri.hasQuery;
 
 bool _isEndpoint(Uri uri, String iosDebugApiHost) {
-  const localHosts = {'localhost', '127.0.0.1', '::1', '10.0.2.2'};
-  final isDebugApi = uri.host == iosDebugApiHost && _isPrivateIpv4(uri.host);
-  final supportedScheme =
-      uri.scheme == 'https' ||
-      (uri.scheme == 'http' && (localHosts.contains(uri.host) || isDebugApi));
-  return supportedScheme &&
+  return _hasSupportedEndpointScheme(uri, iosDebugApiHost) &&
       uri.host.isNotEmpty &&
       uri.userInfo.isEmpty &&
       !uri.hasQuery &&
       !uri.hasFragment &&
       (uri.path.isEmpty || uri.path == '/');
+}
+
+bool _hasSupportedEndpointScheme(Uri uri, String iosDebugApiHost) {
+  const localHosts = {'localhost', '127.0.0.1', '::1', '10.0.2.2'};
+  return uri.scheme == 'https' ||
+      (uri.scheme == 'http' &&
+          (localHosts.contains(uri.host) ||
+              (uri.host == iosDebugApiHost && _isPrivateIpv4(uri.host))));
 }
 
 bool _isPrivateIpv4(String host) {

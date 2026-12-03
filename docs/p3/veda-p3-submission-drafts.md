@@ -46,7 +46,7 @@ December 3 local regression: 68 passed, 0 failed, one opt-in provider suite skip
 
 ## 4.7 Known defects and limitations
 
-L01 is the existing identifier. L02–L05 label the remaining gaps in this draft.
+L01 is the existing identifier. L02–L06 label the remaining gaps in this draft.
 
 | ID | What is wrong | Effect on the user | Why it is still here |
 |---|---|---|---|
@@ -55,9 +55,9 @@ L01 is the existing identifier. L02–L05 label the remaining gaps in this draft
 | L03 | Final privacy policy, account-scoped SQLite and sync teardown are unverified. Production account deletion is disabled. | Workout access remains policy-gated. Android fixture proves sign-out and restart. A separate real SQLite fixture proves target-only cleanup and preserved settings/receipts. Actual workout data isolation and device file purge still need evidence. | Requires David's policy, Shreya's SQLite lifecycle and Anshika's sync hooks. Production deletion also requires U-7/T-5 approval. |
 | L04 | Workout, history, progress, catalog and cross-device flows lack integrated evidence. SQL revisions and tombstone treatment drift from the local-first design. | Reliable offline saves, history, estimates and two-device convergence are unverified. A parent tombstone alone leaves child rows present. | Component handoffs and a reviewed data and conflict contract are pending. |
 | L05 | Local complexity threshold passed on the patched candidate. Official CI and native timing/layout verification remain open. | Release-level quality remains unverified. | Test the final SHA with approved CI and native profiles. |
+| L06 | Android system Back from Workout detail returns to the launcher. Toolbar Back returns to History. | Using the system gesture or button interrupts workout review. | Reproduced on emulator-5554 with fixture services at `8efe186` and `3770211`. Nested route handling still needs an integration fix and retest. [Emulator findings](veda-p3-evidence-notes.md#december-3-android-ui-findings) |
 
-
-Platform Back remains open. Passing account-route teardown did not exercise platform Back. A failure between separate set delete and insert requests remains a real-provider verification case; no such failure was observed.
+A failure between separate set delete and insert requests remains a real-provider verification case. No such failure was observed.
 
 ## 5.1 Requirements-to-code-to-evidence matrix
 
@@ -78,7 +78,7 @@ Code links carry the full repository path and exact line at `6f8b0af` unless the
 | QR-01 | Verify provider tokens | QAS-02, Auth Gateway | [main.dart:36](https://github.com/AkshayaKomaragiri/software-engineering-project/blob/6f8b0af/rep_rank/lib/main.dart#L36), [20261125213027_add_rls.sql:30](https://github.com/AkshayaKomaragiri/software-engineering-project/blob/6f8b0af/supabase/migrations/20261125213027_add_rls.sql#L30) | T10/T11; HTTP 200/401/401, `f7bd34c` | PARTIAL |
 | QR-02 | Cold start <2 seconds | QAS-01, supported mobile targets | [main.dart:64](https://github.com/AkshayaKomaragiri/software-engineering-project/blob/6f8b0af/rep_rank/lib/main.dart#L64) (entry point) | No qualifying timing, `6f8b0af` | NO EVIDENCE |
 | QR-03 | Complexity ≤10 per method/function | QAS-03 | [CI workflow](https://github.com/AkshayaKomaragiri/software-engineering-project/blob/3770211/.github/workflows/rep-rank-ci.yml), auth fix f4ea367 | 556 checked, max 10, zero violations on patched 3770211 | PARTIAL |
-| QR-04 | Support portrait and landscape | UI, ADR-04 | [temporary_auth_screens.dart:15](https://github.com/AkshayaKomaragiri/software-engineering-project/blob/6f8b0af/rep_rank/lib/ui/screens/temporary_auth_screens.dart#L15) (auth only) | No primary-screen sweep, `ac04a0e` | NO EVIDENCE |
+| QR-04 | Support portrait and landscape | UI, ADR-04 | [workout_home.dart:83](https://github.com/AkshayaKomaragiri/software-engineering-project/blob/8efe186/rep_rank/lib/workout/workout_home.dart#L83) | Four-tab Android fixture rotation at `8efe186`. Integrated Android and iOS pending. | PARTIAL |
 | QR-05 | 24 × 24 CSS px touch target | UI accessibility | [temporary_auth_screens.dart:15](https://github.com/AkshayaKomaragiri/software-engineering-project/blob/6f8b0af/rep_rank/lib/ui/screens/temporary_auth_screens.dart#L15) (auth only) | No target measurements, `ac04a0e` | NO EVIDENCE |
 | CON-01 | Android/iOS compatibility | ADR-04, Deployment §6.4 | [AndroidManifest.xml:5](https://github.com/AkshayaKomaragiri/software-engineering-project/blob/6f8b0af/rep_rank/android/app/src/authAppLink/AndroidManifest.xml#L5), [Info.plist:1](https://github.com/AkshayaKomaragiri/software-engineering-project/blob/6f8b0af/rep_rank/ios/Runner/Info.plist#L1) | Android debug/release-mode auth, `badf965`, `6f8b0af` | PARTIAL |
 | CON-02 | Protect personal and workout data | Account Context, SQLite, QAS-02 | [account_scope.dart:7](https://github.com/AkshayaKomaragiri/software-engineering-project/blob/6f8b0af/rep_rank/lib/components/auth/account_scope.dart#L7), [privacy_acceptance.dart:16](https://github.com/AkshayaKomaragiri/software-engineering-project/blob/6f8b0af/rep_rank/lib/components/auth/privacy_acceptance.dart#L16), [20261125213027_add_rls.sql:30](https://github.com/AkshayaKomaragiri/software-engineering-project/blob/6f8b0af/supabase/migrations/20261125213027_add_rls.sql#L30) | T10/T11; T-AUTH-09/10/13/14; fixture, `f7bd34c`, `badf965` | PARTIAL |
@@ -110,7 +110,7 @@ Code links carry the full repository path and exact line at `6f8b0af` unless the
 | QR-01 | Local API passes; release config unverified | Verify production-equivalent access and record the real API test method. |
 | QR-02 | Startup target open | Measure 10 cold launches per profile at 307–314 Mbps. |
 | QR-03 | Local threshold verified on a patched candidate | Include f4ea367 and collect final CI evidence. |
-| QR-04 | Landscape behavior unverified | Rotate and exercise final screens. |
+| QR-04 | Android fixture tabs rotated. Integrated Android and iOS behavior remains open. | Execute the [orientation case](veda-testing-plan.md#quality-requirement-execution-cases) on the delivered builds. |
 | QR-05 | Touch accessibility unverified | Record measurement method and verify primary touch targets. |
 | CON-01 | Integrated iOS acceptance and signed Android production route open | Use final signing/domain config and verify an integrated mobile build. |
 | CON-02 | Final policy and persistent isolation open | Wire policy and actual SQLite/sync hooks, then exercise account switch. |

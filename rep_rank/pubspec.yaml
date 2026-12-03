@@ -63,10 +63,9 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  
   assets:
     - assets/exercises/
-
-  assets:
     - path: supabase_public.json
       transformers:
         - package: rep_rank:bundle_auth_config

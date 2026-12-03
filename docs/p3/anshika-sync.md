@@ -12,6 +12,8 @@ Author: Anshika · Branch: `dev/p3-sync-anshika` (from `dev/p3-auth-ui-tanishq`)
 | `.../sync/cloud_workout_records.dart` | `CloudWorkoutRecords` interface and `CloudUnavailable`. |
 | `.../sync/supabase_cloud_workout_records.dart` | Supabase client: maps one app entry to `workout_sessions` → `exercise_log` → `set_log`. |
 | `supabase/migrations/20261203120000_sync_columns.sql` | Adds `updated_at` (and `created_at` on `exercise_log`), `exercises.slug`, and seeds the 80 catalog exercises. **Needs Laxmi's review.** |
+| `supabase/migrations/20261203180000_atomic_sync_upload.sql` | `sync_exercise_entry()`: uploads one entry in a single transaction, and ignores a copy that is not newer, so retries are safe (from Veda's review on PR #31). Runs as the signed-in user, so RLS still applies. |
+| `supabase/tests/database/sync_entry.test.sql` | pgTAP tests T-SYNC-11 to T-SYNC-16 for that function on the real schema. |
 | `rep_rank/test/sync/sync_service_test.dart` | T-SYNC-01 to T-SYNC-10. |
 
 ## Decisions this code assumes (record in §3.3 if they stand)

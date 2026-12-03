@@ -1,0 +1,55 @@
+# Rep Rank CI — QR-03 / QAS-03
+# Author: Anshika
+#
+# Runs on every pull request that touches the app, and on pushes to main.
+# A pull request should merge only when this check is green:
+#   1. flutter analyze        static analysis (lints and errors)
+#   2. flutter test           unit and widget tests, with coverage
+#   3. complexity check       fails if any function is above complexity 10
+name: rep-rank-ci
+
+on:
+  pull_request:
+    paths:
+      - 'rep_rank/**'
+      - '.github/workflows/rep-rank-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'rep_rank/**'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rep_rank
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+
+      - name: Install packages
+        run: flutter pub get
+
+      - name: Static analysis
+        run: flutter analyze
+
+      - name: Tests with coverage
+        run: flutter test --coverage
+
+      - name: Cyclomatic complexity at most 10 (QR-03)
+        run: dart run tool/complexity.dart --max 10 lib
+
+      - name: Keep the coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: rep_rank/coverage/lcov.info
+          if-no-files-found: ignore

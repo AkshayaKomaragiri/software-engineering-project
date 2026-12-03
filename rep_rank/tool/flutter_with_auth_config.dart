@@ -20,7 +20,7 @@ Future<void> main(List<String> arguments) async {
 
   final SupabaseConfig config;
   try {
-    final values = _readSettings(File('.env').readAsLinesSync());
+    final values = readAuthSettings(File('.env').readAsLinesSync());
     config = SupabaseConfig.parse(
       values['SUPABASE_URL'] ?? '',
       values['SUPABASE_ANON_KEY'] ?? '',
@@ -67,7 +67,7 @@ Future<void> _runFlutter(List<String> arguments, SupabaseConfig config) async {
   }
 }
 
-Map<String, String> _readSettings(List<String> lines) {
+Map<String, String> readAuthSettings(List<String> lines) {
   final settings = <String, String>{};
   for (final rawLine in lines) {
     final line = rawLine.trim();

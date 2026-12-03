@@ -16,13 +16,34 @@ class SupabaseConfig {
         incoming.path == expected.path;
   }
 
-  factory SupabaseConfig.fromEnvironment({String iosDebugApiHost = ''}) =>
-      SupabaseConfig.parse(
-        const String.fromEnvironment('SUPABASE_URL'),
-        const String.fromEnvironment('SUPABASE_ANON_KEY'),
-        redirectUrl: const String.fromEnvironment('SUPABASE_AUTH_REDIRECT_URL'),
-        iosDebugApiHost: iosDebugApiHost,
-      );
+  factory SupabaseConfig.fromEnvironment({
+    String iosDebugApiHost = '',
+    Map<String, String> defaults = const {},
+  }) => SupabaseConfig.parse(
+    _urlOverride ?? defaults['SUPABASE_URL'] ?? '',
+    _keyOverride ?? defaults['SUPABASE_ANON_KEY'] ?? '',
+    redirectUrl: const String.fromEnvironment('SUPABASE_AUTH_REDIRECT_URL'),
+    iosDebugApiHost: iosDebugApiHost,
+  );
+
+  static const _urlOverride = bool.hasEnvironment('SUPABASE_URL')
+      ? String.fromEnvironment('SUPABASE_URL')
+      : null;
+  static const _keyOverride = bool.hasEnvironment('SUPABASE_ANON_KEY')
+      ? String.fromEnvironment('SUPABASE_ANON_KEY')
+      : null;
+
+  /// Select only public client settings for the Flutter asset bundle.
+  static Map<String, String> publicDefaults(Map<String, String> settings) {
+    final endpoint = Uri.tryParse(settings['SUPABASE_URL']?.trim() ?? '');
+    final key = settings['SUPABASE_ANON_KEY']?.trim() ?? '';
+    return {
+      // Allow private IPv4 candidates through to the runtime iOS debug check.
+      if (endpoint != null && _isEndpoint(endpoint, endpoint.host))
+        'SUPABASE_URL': endpoint.toString(),
+      if (_isClientKey(key)) 'SUPABASE_ANON_KEY': key,
+    };
+  }
 
   factory SupabaseConfig.parse(
     String url,

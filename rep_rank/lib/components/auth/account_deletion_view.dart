@@ -54,52 +54,50 @@ class PendingAccountDeletionScreen extends StatelessWidget {
               controller.message ??
                   'Your account is locked while deletion is pending.',
             ),
-            if (controller.busy) const CircularProgressIndicator(),
-            if (!controller.busy && stage != DeletionStage.prepared)
-              TextButton(
-                onPressed: controller.retry,
-                child: const Text('Check or retry cleanup'),
-              ),
-            if (!controller.busy &&
-                stage != DeletionStage.confirmed &&
-                controller.canSubmit)
-              TextButton(
-                onPressed: () async {
-                  final proof = await _confirm(context);
-                  if (context.mounted && proof != null) {
-                    await controller.retry(
-                      password: proof.$2,
-                      confirmation: proof.$3,
-                    );
-                  }
-                },
-                child: const Text('Re-enter password'),
-              ),
-            if (!controller.busy &&
-                stage != DeletionStage.confirmed &&
-                controller.canRecoverIdentity)
-              TextButton(
-                onPressed: () async {
-                  final proof = await _confirm(context, requestEmail: true);
-                  if (context.mounted && proof != null) {
-                    await controller.recoverIdentity(
-                      proof.$1,
-                      proof.$2,
-                      proof.$3,
-                    );
-                  }
-                },
-                child: const Text('Verify your identity again'),
-              ),
-            if (!controller.busy && stage == DeletionStage.prepared)
-              TextButton(
-                onPressed: controller.cancelBeforeSubmission,
-                child: const Text('Cancel deletion'),
-              ),
+            ..._pendingActions(context, stage),
           ],
         ),
       ),
     );
+  }
+
+  List<Widget> _pendingActions(BuildContext context, DeletionStage stage) {
+    if (controller.busy) return [const CircularProgressIndicator()];
+    return [
+      if (stage != DeletionStage.prepared)
+        TextButton(
+          onPressed: controller.retry,
+          child: const Text('Check or retry cleanup'),
+        ),
+      if (stage != DeletionStage.confirmed && controller.canSubmit)
+        TextButton(
+          onPressed: () async {
+            final proof = await _confirm(context);
+            if (context.mounted && proof != null) {
+              await controller.retry(
+                password: proof.$2,
+                confirmation: proof.$3,
+              );
+            }
+          },
+          child: const Text('Re-enter password'),
+        ),
+      if (stage != DeletionStage.confirmed && controller.canRecoverIdentity)
+        TextButton(
+          onPressed: () async {
+            final proof = await _confirm(context, requestEmail: true);
+            if (context.mounted && proof != null) {
+              await controller.recoverIdentity(proof.$1, proof.$2, proof.$3);
+            }
+          },
+          child: const Text('Verify your identity again'),
+        ),
+      if (stage == DeletionStage.prepared)
+        TextButton(
+          onPressed: controller.cancelBeforeSubmission,
+          child: const Text('Cancel deletion'),
+        ),
+    ];
   }
 }
 

@@ -224,3 +224,23 @@ Analysis clean. 68 passed, 0 failed, one opt-in provider suite skipped. T-SYNC-0
 No new regression observed. Widget tests exercised privacy before service creation, private-route teardown, late-account results, catalogue selection and synthetic save/history. Sync used memory storage and fake cloud. Separate auth fixtures use real SQLite with simulated sync. Real workout SQLite and production sync were not tested together. Platform Back remains open and account teardown does not exercise it. The separate set DELETE and INSERT leave a real-provider failure-window case; no such failure was observed. Final integration requires Shreya's SQLite/Progress, David's logging/history and approved policy, production composition, approved migration/configuration and real cloud/store testing. Official CI and final acceptance remain open. Production deletion stays disabled.
 
 The [spike restoration](https://github.com/AkshayaKomaragiri/software-engineering-project/commit/fd6b9e2ab01dbb1264baf3e8d3c656161cded8dc) restored all 130 files and matched main's exact subtree. For your own §8 reflection, consider how Git ancestry distinguished inherited absence from a PR deletion, or why passing fixture sync did not establish two-device acceptance.
+
+## December 3 Supabase configuration review follow-up
+
+[PR #30](https://github.com/AkshayaKomaragiri/software-engineering-project/pull/30) review fix [69f32ad](https://github.com/AkshayaKomaragiri/software-engineering-project/commit/69f32ada6ec0d721f6d923c9a3a4c8169b826006) makes plain `flutter run` read the public Supabase URL and key from the ignored `rep_rank/.env` at build time. The asset transformer allowlists and validates the two settings. The checked-in asset is an empty template. Explicit Dart defines take precedence, and native callbacks still use their existing build define. The P2 spike subtree matches `fd6b9e2`.
+
+Run these commands from `rep_rank/`. Use a disposable checkout and synthetic values for the bundle and override cases.
+
+~~~text
+flutter analyze --no-pub
+flutter test --no-pub --reporter expanded
+flutter pub get --offline
+flutter build bundle --no-pub --target-platform android-x64
+flutter test --no-pub --reporter expanded --dart-define=SUPABASE_URL=https://override.example.test --dart-define=SUPABASE_ANON_KEY=sb_publishable_override test/supabase_dotenv_test.dart
+dart run tool/complexity.dart --max 10 lib
+~~~
+
+- Auth regression: analysis clean, 48 passed, 0 failed, 1 opt-in provider suite skipped. Five focused configuration cases ran with defaults. With explicit overrides, 3 passed and 2 defaults-only cases were skipped.
+- Android-target asset bundle: starting without `.env` produced an empty asset. Adding a synthetic URL and public key produced exactly those two settings. Updating the URL and using a synthetic secret in place of the public key refreshed the output and excluded the secret. This was build and fixture evidence.
+- Detached compatibility: UI `8efe186` had 56 passed and sync `3770211` had 73 passed. Both had clean analysis, zero failures and one opt-in provider suite skipped. Both overlays included `f4ea367` and retained the downstream startup wiring and assets. Anshika's unchanged checker on the sync overlay reported 559 functions, maximum complexity 10, zero violations.
+- Integration: reconcile `rep_rank/lib/main.dart` and `rep_rank/pubspec.yaml`. Final integrated CI and device verification of this setup change remain pending. No hosted provider, callback or account-deletion acceptance was exercised by these checks.

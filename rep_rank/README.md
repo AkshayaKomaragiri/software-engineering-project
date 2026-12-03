@@ -22,11 +22,18 @@ if (-not (Test-Path -LiteralPath .env)) {
 git check-ignore -- .env
 ```
 
-Edit `.env` locally. Fill in the approved Supabase URL and a **publishable or legacy anon key** in `SUPABASE_ANON_KEY`. Do not put service-role, secret or administrative keys in app configuration. The launcher validates `.env` and copies only the supported public values into a temporary compiler configuration. Use it for builds that connect to Supabase. A plain build without defines shows the configuration screen.
+Fill in `SUPABASE_URL` and `SUPABASE_ANON_KEY` in the ignored `rep_rank/.env`, using the approved endpoint and its **publishable or legacy anon key**. Then run from `rep_rank/`:
 
 ```powershell
-dart run tool/flutter_with_auth_config.dart run -d windows
-dart run tool/flutter_with_auth_config.dart build windows
+flutter run
+```
+
+The build copies only validated public settings into an extractable app asset. Keep service-role keys, database passwords and other privileged secrets out of app configuration. A checkout without `.env` can still build and run tests, and the app shows a setup message when the effective URL or key is missing or invalid. Explicit `--dart-define` and `--dart-define-from-file` values override the corresponding defaults. Stop and rerun Flutter after editing `.env`.
+
+For a native authentication callback, supply `SUPABASE_AUTH_REDIRECT_URL` as a build define, or set it in `.env` and use the existing launcher to pass it to Flutter:
+
+```powershell
+dart run tool/flutter_with_auth_config.dart run
 ```
 
 Rep Rank targets Android and iOS. Windows builds are for development and supplementary testing. Set `SUPABASE_AUTH_REDIRECT_URL` to the exact callback allowlisted in the approved Supabase environment. Android release builds use an HTTPS callback with a dotted host, no explicit port and a literal non-root path. The release manifest takes its host and path from the same build define the Dart client uses. The domain must serve `/.well-known/assetlinks.json` with the final package ID and SHA-256 signing certificate fingerprint. Supply the Play App Signing fingerprint when that certificate signs the distributed APK. See [Android App Links configuration](https://developer.android.com/training/app-links/configure-assetlinks).

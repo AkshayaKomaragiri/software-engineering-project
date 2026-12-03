@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'components/auth/account_deletion.dart';
 import 'components/auth/privacy_acceptance.dart';
 import 'components/auth/supabase_auth_gateway.dart';
+import 'components/auth/load_supabase_config.dart';
 import 'components/auth/supabase_config.dart';
 import 'rep_rank_app.dart';
 import 'theme/appearance.dart';
@@ -15,7 +16,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final SupabaseConfig config;
   try {
-    config = SupabaseConfig.fromEnvironment(
+    config = await loadSupabaseConfig(
       iosDebugApiHost:
           kDebugMode && !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
           ? const String.fromEnvironment('REP_RANK_IOS_DEV_API_HOST')

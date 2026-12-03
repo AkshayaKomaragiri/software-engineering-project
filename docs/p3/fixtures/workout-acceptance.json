@@ -1,0 +1,209 @@
+{
+  "schema": "Rep Rank acceptance fixture inputs, not production schema",
+  "reference": [
+    "FR-01",
+    "FR-03",
+    "FR-04",
+    "FR-05",
+    "ADR-02",
+    "UC-01 A3"
+  ],
+  "account": "f1000000-0000-4000-8000-000000000001",
+  "otherAccount": "f1000000-0000-4000-8000-000000000002",
+  "catalog": {
+    "bench": {
+      "exercise_id": "f2000000-0000-4000-8000-000000000001",
+      "name": "Bench Press"
+    },
+    "row": {
+      "exercise_id": "f2000000-0000-4000-8000-000000000002",
+      "name": "Barbell Row"
+    }
+  },
+  "targetDateZone": "America/Chicago",
+  "sessions": [
+    {
+      "session_id": "f3000000-0000-4000-8000-000000000001",
+      "local_date": "2026-11-28",
+      "start_time": "2026-11-28T18:00:00Z",
+      "entries": [
+        {
+          "exercise_log_id": "f4000000-0000-4000-8000-000000000001",
+          "exercise_id": "f2000000-0000-4000-8000-000000000001",
+          "deleted_at": null,
+          "sets": [
+            {
+              "set_log_id": "f5000000-0000-4000-8000-000000000011",
+              "weight": 60,
+              "repetitions": 10
+            },
+            {
+              "set_log_id": "f5000000-0000-4000-8000-000000000012",
+              "weight": 75,
+              "repetitions": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "session_id": "f3000000-0000-4000-8000-000000000002",
+      "local_date": "2026-11-29",
+      "start_time": "2026-11-29T18:00:00Z",
+      "entries": [
+        {
+          "exercise_log_id": "f4000000-0000-4000-8000-000000000002",
+          "exercise_id": "f2000000-0000-4000-8000-000000000001",
+          "deleted_at": null,
+          "sets": [
+            {
+              "set_log_id": "f5000000-0000-4000-8000-000000000021",
+              "weight": 100,
+              "repetitions": 5
+            },
+            {
+              "set_log_id": "f5000000-0000-4000-8000-000000000022",
+              "weight": 100,
+              "repetitions": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "session_id": "f3000000-0000-4000-8000-000000000003",
+      "local_date": "2026-11-30",
+      "start_time": "2026-11-30T18:00:00Z",
+      "entries": [
+        {
+          "exercise_log_id": "f4000000-0000-4000-8000-000000000003",
+          "exercise_id": "f2000000-0000-4000-8000-000000000001",
+          "deleted_at": null,
+          "sets": [
+            {
+              "set_log_id": "f5000000-0000-4000-8000-000000000031",
+              "weight": 90,
+              "repetitions": 10
+            }
+          ]
+        },
+        {
+          "exercise_log_id": "f4000000-0000-4000-8000-000000000004",
+          "exercise_id": "f2000000-0000-4000-8000-000000000002",
+          "deleted_at": null,
+          "sets": [
+            {
+              "set_log_id": "f5000000-0000-4000-8000-000000000041",
+              "weight": 135,
+              "repetitions": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "session_id": "f3000000-0000-4000-8000-000000000004",
+      "local_date": "2026-12-01",
+      "start_time": "2026-12-01T18:00:00Z",
+      "entries": [
+        {
+          "exercise_log_id": "f4000000-0000-4000-8000-000000000005",
+          "exercise_id": "f2000000-0000-4000-8000-000000000001",
+          "deleted_at": "2026-12-01T20:00:00Z",
+          "sets": [
+            {
+              "set_log_id": "f5000000-0000-4000-8000-000000000051",
+              "weight": 180,
+              "repetitions": 10
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "benchDailyMax": [
+      {
+        "date": "2026-11-28",
+        "estimated1RM": 100
+      },
+      {
+        "date": "2026-11-29",
+        "estimated1RM": 116.66666666666667
+      },
+      {
+        "date": "2026-11-30",
+        "estimated1RM": 120
+      }
+    ],
+    "previousBench": {
+      "date": "2026-11-30",
+      "weight": 90,
+      "repetitions": 10
+    },
+    "goalBoundary": [
+      {
+        "input": 0,
+        "accepted": false
+      },
+      {
+        "input": 1,
+        "accepted": true
+      },
+      {
+        "input": 7,
+        "accepted": true
+      },
+      {
+        "input": 8,
+        "accepted": false
+      }
+    ]
+  },
+  "sync": {
+    "baseRevision": "2026-11-30T12:00:00Z",
+    "deviceAEdit": {
+      "revision": "2026-11-30T12:01:00Z",
+      "weight": 105,
+      "repetitions": 5
+    },
+    "deviceBEdit": {
+      "revision": "2026-11-30T12:02:00Z",
+      "weight": 110,
+      "repetitions": 5
+    },
+    "expectedAfterExchange": {
+      "weight": 110,
+      "repetitions": 5
+    },
+    "equalRevision": "NONE until tie rule approved"
+  },
+  "invalidInputCases": [
+    {"field": "weight", "value": "", "expected": "field error and no write"},
+    {"field": "weight", "value": "-1", "expected": "field error and no write"},
+    {"field": "weight", "value": "NaN", "expected": "field error and no write"},
+    {"field": "weight", "value": "1e309", "expected": "field error and no write"},
+    {"field": "sets", "value": "2.5", "expected": "field error and no write"},
+    {"field": "sets", "value": "0", "expected": "field error and no write"},
+    {"field": "repetitions", "value": "five", "expected": "field error and no write"},
+    {"field": "repetitions", "value": "0", "expected": "field error and no write"}
+  ],
+  "weeklyBoundary": {
+    "scope": "Proposed Monday-to-Sunday rule; confirm with the owner",
+    "before": "2026-11-29T23:59:00-06:00",
+    "after": "2026-11-30T00:00:00-06:00",
+    "goalBefore": 4,
+    "goalAfter": 4,
+    "completedNewWeekBeforeNewLogs": 0
+  },
+  "searchCases": [
+    {"query": "bench", "expected": "Bench Press can be selected"},
+    {"query": "rr-no-match", "expected": "No matches and the user can retry"},
+    {"query": "rdl", "expected": "Canonical configured alias ID only after catalog confirmation"}
+  ],
+  "notes": [
+    "UUIDs are test fixtures. Do not add revision fields to the production schema from this file.",
+    "Same IDs are reused for retry. Independent additions get distinct IDs.",
+    "Deleted-data expectations depend on the app's live-record filtering and are not enforced by current tombstone RLS."
+  ]
+}

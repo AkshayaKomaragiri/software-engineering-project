@@ -42,3 +42,5 @@ The T01–T14 inventory above is the acceptance baseline. Keep the three notes-p
 Final acceptance rows require results from the integrated release where the scenario includes application interaction. Appendix B remains pending an integrated candidate and Anshika's clean-clone instructions.
 
 See [expanded workout fixtures](workout-acceptance-fixtures.md) for explicit values, deleted records, goal boundaries and distributed sync scenarios. The [P3 traceability and evidence handoff](veda-traceability.md) links approved requirements to implementation status and evidence.
+
+December 3: [Local integration regression](veda-p3-evidence-notes.md#december-3-integration-regression-and-qr-03-evidence), 3770211 + f4ea367 patch. T01/T12 have injected widget evidence; T06–T08/T14 have synthetic sync evidence. T09/T10/T11/T13 retain prior scoped verification. FR-09, ADR-02, QR-03 and QAS-03 are PARTIAL. L05 is partly resolved by the local gate. Official CI and integrated acceptance remain pending.

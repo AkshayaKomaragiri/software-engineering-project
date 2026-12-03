@@ -199,3 +199,28 @@ The production, mail and deletion probes used temporary integration wrappers aro
 
 
 The [deletion follow-up](https://github.com/AkshayaKomaragiri/software-engineering-project/blob/90e3458/docs/p3/account-deletion-implementation.md) records commit 7003b38, the exact targeted Flutter command (13 passed, zero failed; analysis clean), real SQLite and simulated sync ordering, and Android restart with application data retained (signed-out PID 15410 to signed-out PID 15991; deleted credentials rejected). This evidence supplements the historical counts.
+
+
+## December 3 integration regression and QR-03 evidence
+
+Local detached test of 3770211 (including UI 8efe186 and sync bf549c5) with the exact f4ea367 patch applied. Export the binary Git diff from f4ea367's parent to f4ea367, then use git apply --check and git apply in a detached checkout at 3770211. From rep_rank:
+
+~~~text
+flutter pub get --offline
+flutter analyze --no-pub
+flutter test --no-pub --reporter expanded
+dart run tool/complexity.dart --max 10 lib
+flutter test --no-pub --reporter expanded --concurrency=1 test/sync/sync_service_test.dart test/tool/complexity_test.dart
+~~~
+
+Analysis clean. 68 passed, 0 failed, one opt-in provider suite skipped. T-SYNC-01–10 and T-CI-01–07 passed, included in the 68. The unchanged checker inspected 556 functions, maximum 10, zero violations. Separate auth regression at f4ea367: 43 passed, 0 failed, one opt-in provider suite skipped, analysis clean.
+
+| Defect corrected at f4ea367 | Before → after | Helper score |
+|---|---|---|
+| supabase_auth_gateway.dart authProblemFor | 13 → 6 | _providerAuthProblem 8 |
+| account_deletion_view.dart pending deletion build | 13 → 2 | _pendingActions 8 |
+| supabase_config.dart _isEndpoint | 11 → 7 | _hasSupportedEndpointScheme 5 |
+
+No new regression observed. Widget tests exercised privacy before service creation, private-route teardown, late-account results, catalogue selection and synthetic save/history. Sync used memory storage and fake cloud. Separate auth fixtures use real SQLite with simulated sync. Real workout SQLite and production sync were not tested together. Platform Back remains open and account teardown does not exercise it. The separate set DELETE and INSERT leave a real-provider failure-window case; no such failure was observed. Final integration requires Shreya's SQLite/Progress, David's logging/history and approved policy, production composition, approved migration/configuration and real cloud/store testing. Official CI and final acceptance remain open. Production deletion stays disabled.
+
+The [spike restoration](https://github.com/AkshayaKomaragiri/software-engineering-project/commit/fd6b9e2ab01dbb1264baf3e8d3c656161cded8dc) restored all 130 files and matched main's exact subtree. For your own §8 reflection, consider how Git ancestry distinguished inherited absence from a PR deletion, or why passing fixture sync did not establish two-device acceptance.

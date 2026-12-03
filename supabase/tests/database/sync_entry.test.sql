@@ -3,11 +3,12 @@
 -- Run with the Supabase CLI against the migrated local database:
 --   supabase test db
 -- Oracles: ADR-02 (last write wins, nothing lost), CON-02 / QAS-02 (no
--- cross-account writes), and Veda's PR #31 review (atomic, safe to retry).
+-- cross-account writes), and Veda's PR #31 reviews (atomic, safe to retry,
+-- no partial writes from NULL input or stale uploads).
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(13);
+select plan(20);
 
 -- Fixture users (the real profile trigger runs) and one catalog exercise.
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -75,6 +76,38 @@ select results_eq(
   'T-SYNC-15 PR #31 review: the old sets are still there, nothing half-written');
 select is((select updated_at from exercise_log where exercise_log_id = '00000000-0000-4000-9000-000000000012'),
   '2026-12-01 16:00+00'::timestamptz, 'T-SYNC-15: the log kept its previous version');
+
+-- T-SYNC-17: missing values are rejected and nothing is written.
+select throws_ok(
+  $q$select sync_exercise_entry('00000000-0000-4000-9000-000000000011', '2026-12-01 06:00+00',
+       '00000000-0000-4000-9000-000000000041', 'sync_fixture_press',
+       '2026-12-01 15:00+00', '2026-12-01 15:00+00', false, 100, null, 5)$q$,
+  '22023', null, 'T-SYNC-17 PR #31 review: a NULL set count is rejected');
+select is((select count(*) from exercise_log where exercise_log_id = '00000000-0000-4000-9000-000000000041'),
+  0::bigint, 'T-SYNC-17: no exercise log was created for it');
+select throws_ok(
+  $q$select sync_exercise_entry('00000000-0000-4000-9000-000000000011', '2026-12-01 06:00+00',
+       '00000000-0000-4000-9000-000000000041', 'sync_fixture_press',
+       '2026-12-01 15:00+00', '2026-12-01 15:00+00', null, 100, 3, 5)$q$,
+  '22004', null, 'T-SYNC-17: a NULL deleted flag is rejected');
+
+-- T-SYNC-18: a stale upload that names a different session writes nothing.
+select is(
+  sync_exercise_entry('00000000-0000-4000-9000-000000000031', '2026-12-02 06:00+00',
+    '00000000-0000-4000-9000-000000000012', 'sync_fixture_press',
+    '2026-12-01 15:00+00', '2026-12-01 15:45+00', false, 120, 3, 5),
+  false, 'T-SYNC-18 PR #31 review: a stale upload is rejected');
+select is((select count(*) from workout_sessions where session_id = '00000000-0000-4000-9000-000000000031'),
+  0::bigint, 'T-SYNC-18 ADR-02: no empty session was created by the rejected upload');
+
+-- T-SYNC-19: a newer copy cannot move the entry to another session.
+select throws_ok(
+  $q$select sync_exercise_entry('00000000-0000-4000-9000-000000000032', '2026-12-02 06:00+00',
+       '00000000-0000-4000-9000-000000000012', 'sync_fixture_press',
+       '2026-12-01 15:00+00', '2026-12-01 19:00+00', false, 120, 3, 5)$q$,
+  '22023', null, 'T-SYNC-19 ADR-02: an entry cannot move to another session');
+select is((select count(*) from workout_sessions where session_id = '00000000-0000-4000-9000-000000000032'),
+  0::bigint, 'T-SYNC-19: no empty session was created');
 
 -- T-SYNC-16: user B cannot write into user A's session.
 reset role;

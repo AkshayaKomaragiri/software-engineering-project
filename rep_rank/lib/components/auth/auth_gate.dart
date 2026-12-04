@@ -186,13 +186,8 @@ class _AuthGateState extends State<AuthGate> {
       store: widget.privacyStore,
       policy: policy,
       gateway: widget.gateway,
-      // Keep all private routes inside this navigator so disposal drops them.
-      home: () => Navigator(
-        onGenerateRoute: (_) => MaterialPageRoute<void>(
-          builder: (context) =>
-              widget.homeBuilder(context, scope, widget.gateway),
-        ),
-      ),
+      homeBuilder: (context) =>
+          widget.homeBuilder(context, scope, widget.gateway),
     );
   }
 
@@ -225,20 +220,21 @@ class _PrivacyGate extends StatefulWidget {
     required this.store,
     required this.policy,
     required this.gateway,
-    required this.home,
+    required this.homeBuilder,
   });
 
   final String accountId;
   final PrivacyAcceptanceStore store;
   final PrivacyPolicy policy;
   final AuthGateway gateway;
-  final Widget Function() home;
+  final WidgetBuilder homeBuilder;
 
   @override
   State<_PrivacyGate> createState() => _PrivacyGateState();
 }
 
 class _PrivacyGateState extends State<_PrivacyGate> {
+  final _privateNavigator = GlobalKey<NavigatorState>();
   bool? _accepted;
   bool _busy = false;
   String? _error;
@@ -281,7 +277,18 @@ class _PrivacyGateState extends State<_PrivacyGate> {
 
   @override
   Widget build(BuildContext context) {
-    if (_accepted == true) return widget.home();
+    if (_accepted == true) {
+      // Keep private routes scoped to this account and handle system Back here.
+      return NavigatorPopHandler<Object?>(
+        onPopWithResult: (result) =>
+            unawaited(_privateNavigator.currentState?.maybePop(result)),
+        child: Navigator(
+          key: _privateNavigator,
+          onGenerateRoute: (_) =>
+              MaterialPageRoute<void>(builder: widget.homeBuilder),
+        ),
+      );
+    }
     if (_accepted == null && _error == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }

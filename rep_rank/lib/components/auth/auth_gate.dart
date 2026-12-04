@@ -22,6 +22,13 @@ typedef AuthenticatedHomeBuilder = Widget Function(
   AuthGateway gateway,
 );
 
+typedef RestrictedAccountBuilder = Widget Function(
+  BuildContext context,
+  AccountScope scope,
+  AuthGateway gateway,
+  Widget? accountAction,
+);
+
 class AuthGate extends StatefulWidget {
   const AuthGate({
     super.key,
@@ -31,6 +38,7 @@ class AuthGate extends StatefulWidget {
     this.policy,
     this.deletion,
     this.authScreensBuilder = temporaryAuthScreens,
+    this.restrictedAccountBuilder,
   });
 
   final AuthGateway gateway;
@@ -39,6 +47,7 @@ class AuthGate extends StatefulWidget {
   final AccountDeletionController? deletion;
   final AuthenticatedHomeBuilder homeBuilder;
   final AuthScreensBuilder authScreensBuilder;
+  final RestrictedAccountBuilder? restrictedAccountBuilder;
 
   @override
   State<AuthGate> createState() => _AuthGateState();
@@ -169,16 +178,7 @@ class _AuthGateState extends State<AuthGate> {
     }
     final policy = widget.policy;
     if (policy == null) {
-      final deletion = widget.deletion;
-      return TemporaryAccountScreen(
-        gateway: widget.gateway,
-        accountAction:
-            deletion != null &&
-                deletion.enabled &&
-                deletion.purgeAccountFiles != null
-            ? AccountDeletionButton(controller: deletion, scope: scope)
-            : null,
-      );
+      return _buildRestrictedAccount(context, scope);
     }
     return _PrivacyGate(
       key: ValueKey((scope, policy.version)),
@@ -193,6 +193,27 @@ class _AuthGateState extends State<AuthGate> {
               widget.homeBuilder(context, scope, widget.gateway),
         ),
       ),
+    );
+  }
+
+  Widget _buildRestrictedAccount(BuildContext context, AccountScope scope) {
+    final deletion = widget.deletion;
+    final accountAction =
+        deletion != null &&
+            deletion.enabled &&
+            deletion.purgeAccountFiles != null
+        ? AccountDeletionButton(controller: deletion, scope: scope)
+        : null;
+    final builder = widget.restrictedAccountBuilder;
+    if (builder != null) {
+      return KeyedSubtree(
+        key: ObjectKey(scope),
+        child: builder(context, scope, widget.gateway, accountAction),
+      );
+    }
+    return TemporaryAccountScreen(
+      gateway: widget.gateway,
+      accountAction: accountAction,
     );
   }
 }

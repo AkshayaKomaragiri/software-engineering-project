@@ -106,6 +106,7 @@ Future<(String, String, String)?> _confirm(
   bool requestEmail = false,
 }) => showDialog<(String, String, String)>(
   context: context,
+  useRootNavigator: false,
   builder: (_) => _DeletionConfirmationDialog(requestEmail: requestEmail),
 );
 

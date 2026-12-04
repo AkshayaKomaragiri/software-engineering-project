@@ -4,12 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'components/auth/account_deletion.dart';
-import 'components/auth/auth_gate.dart';
 import 'components/auth/privacy_acceptance.dart';
 import 'components/auth/supabase_auth_gateway.dart';
 import 'components/auth/load_supabase_config.dart';
 import 'components/auth/supabase_config.dart';
-import 'ui/screens/temporary_auth_screens.dart';
+import 'rep_rank_app.dart';
+import 'theme/appearance.dart';
+import 'theme/rep_rank_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -69,23 +70,23 @@ Future<void> main() async {
     deletionEndpoint: endpoint,
     sessionStorage: sessionStorage,
   );
+  final appearance = await AppearanceController.restore(
+    SharedPreferencesAppearanceStore(),
+  );
   runApp(
-    MaterialApp(
-      title: 'Rep Rank',
-      home: AuthGate(
+    RepRankApp(
+      gateway: gateway,
+      privacyStore: privacyStore,
+      appearance: appearance,
+      // Supply the reviewed policy and owner adapters here during integration.
+      // U-7/T-5 approval and owner-provided SQLite purge are prerequisites.
+      deletion: AccountDeletionController(
         gateway: gateway,
-        privacyStore: privacyStore,
-        // U-7/T-5 approval and owner-provided SQLite purge are prerequisites.
-        deletion: AccountDeletionController(
-          gateway: gateway,
-          journal: journal,
-          checkReceipt: endpoint.status,
-          clearPrivacyReceipts: privacyStore.removeAccountReceipts,
-          purgeAccountFiles: null,
-          pending: pendingDeletion,
-        ),
-        homeBuilder: (_, _, gateway) =>
-            TemporaryAccountScreen(gateway: gateway),
+        journal: journal,
+        checkReceipt: endpoint.status,
+        clearPrivacyReceipts: privacyStore.removeAccountReceipts,
+        purgeAccountFiles: null,
+        pending: pendingDeletion,
       ),
     ),
   );
@@ -98,6 +99,8 @@ class _StartupError extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Rep Rank',
+    theme: repRankTheme(),
+    darkTheme: repRankTheme(brightness: Brightness.dark),
     home: Scaffold(
       body: Center(
         child: Padding(

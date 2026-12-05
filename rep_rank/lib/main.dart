@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'components/auth/account_deletion.dart';
 import 'components/auth/privacy_acceptance.dart';
+import 'components/auth/privacy_policy_draft.dart';
 import 'components/auth/supabase_auth_gateway.dart';
 import 'components/auth/load_supabase_config.dart';
 import 'components/auth/supabase_config.dart';
@@ -77,8 +78,8 @@ Future<void> main() async {
     RepRankApp(
       gateway: gateway,
       privacyStore: privacyStore,
+      policy: kDebugMode ? repRankPrivacyPolicyDraft : null,
       appearance: appearance,
-      // Supply the reviewed policy and owner adapters here during integration.
       // U-7/T-5 approval and owner-provided SQLite purge are prerequisites.
       deletion: AccountDeletionController(
         gateway: gateway,

@@ -182,7 +182,7 @@ class _AuthGateState extends State<AuthGate> {
     }
     return _PrivacyGate(
       key: ValueKey((scope, policy.version)),
-      accountId: scope.account.id,
+      scope: scope,
       store: widget.privacyStore,
       policy: policy,
       gateway: widget.gateway,
@@ -221,14 +221,15 @@ class _AuthGateState extends State<AuthGate> {
 class _PrivacyGate extends StatefulWidget {
   const _PrivacyGate({
     super.key,
-    required this.accountId,
+    required this.scope,
     required this.store,
     required this.policy,
     required this.gateway,
     required this.home,
   });
 
-  final String accountId;
+  final AccountScope scope;
+  String get accountId => scope.account.id;
   final PrivacyAcceptanceStore store;
   final PrivacyPolicy policy;
   final AuthGateway gateway;
@@ -242,11 +243,45 @@ class _PrivacyGateState extends State<_PrivacyGate> {
   bool? _accepted;
   bool _busy = false;
   String? _error;
+  Timer? _receiptRetry;
+  bool _syncingReceipts = false;
 
   @override
   void initState() {
     super.initState();
     unawaited(_load());
+    final store = widget.store;
+    if (store is DevicePrivacyAcceptanceStore && store.cloud != null) {
+      unawaited(_syncReceipts());
+      _receiptRetry = Timer.periodic(
+        const Duration(seconds: 30),
+        (_) => unawaited(_syncReceipts()),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _receiptRetry?.cancel();
+    super.dispose();
+  }
+
+  bool _receiptAccountActive() =>
+      mounted &&
+      widget.scope.isActive &&
+      widget.gateway.currentAccount?.id == widget.accountId;
+
+  Future<void> _syncReceipts() async {
+    final store = widget.store;
+    if (_syncingReceipts || store is! DevicePrivacyAcceptanceStore) return;
+    _syncingReceipts = true;
+    try {
+      await store.syncPending(widget.accountId, _receiptAccountActive);
+    } on Exception {
+      // The local receipt remains queued if device storage is unavailable.
+    } finally {
+      _syncingReceipts = false;
+    }
   }
 
   Future<void> _load() => _run(
@@ -255,6 +290,7 @@ class _PrivacyGateState extends State<_PrivacyGate> {
 
   Future<void> _accept() => _run(() async {
     await widget.store.accept(widget.accountId, widget.policy.version);
+    unawaited(_syncReceipts());
     return true;
   });
 

@@ -106,6 +106,41 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Progress shows the daily best and refreshes after deletion', (
+    tester,
+  ) async {
+    const account = Account(id: 'first');
+    final gateway = FakeGateway()
+      ..state = const AuthState.authenticated(account);
+    final fixture = _WorkoutFixture(AccountScope(account), gateway, []);
+    _prepareCleanup(tester, gateway, AppearanceController(), [fixture]);
+    await fixture.logging.recordEntry(
+      'bench_press',
+      const EntryInput(weight: '100', sets: '3', reps: '6'),
+    );
+    await fixture.logging.recordEntry(
+      'bench_press',
+      const EntryInput(weight: '125', sets: '3', reps: '6'),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(home: RepRankWorkoutHome(services: fixture.services)),
+    );
+    await tester.pumpAndSettle();
+    await _press(tester, find.text('Progress').last);
+    expect(find.text('Estimated 1RM (lb)'), findsOneWidget);
+    await _press(tester, find.text('Daily estimates'));
+    expect(find.text('150 lb'), findsOneWidget);
+    expect(find.text('120 lb'), findsNothing);
+
+    final session = (await fixture.logging.todaysWorkout())!;
+    await fixture.logging.deleteEntry(session.entries.last);
+    await tester.pumpAndSettle();
+    expect(find.text('120 lb'), findsOneWidget);
+    expect(find.text('150 lb'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'T-INT-UI-02 FR-08 CON-02 account change drains sync before storage '
     'and rejects a late previous-account service result',

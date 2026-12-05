@@ -1,8 +1,8 @@
 // Author: Anshika
 //
 // What Sync needs from the Local Store (P2 6.3, "Workout Records").
-// Shreya's SQLite store implements this interface. Until it is merged, the
-// in-memory version below stands in for it, and the unit tests use it too.
+// The SQLite store implements this interface; the in-memory implementation
+// below remains useful as a lightweight stand-in for other consumers.
 
 import '../../domain/models.dart';
 import 'sync_record.dart';

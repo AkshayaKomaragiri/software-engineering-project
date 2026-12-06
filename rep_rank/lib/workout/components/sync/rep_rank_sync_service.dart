@@ -141,8 +141,7 @@ class RepRankSyncService extends SyncService {
         remoteUpdatedAt: remote.updatedAt,
       );
       if (!newer || !_active) continue;
-      await _local.applyRemote(remote);
-      applied++;
+      if (await _local.applyRemote(remote)) applied++;
     }
     return applied;
   }

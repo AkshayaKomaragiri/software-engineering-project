@@ -11,6 +11,9 @@ import 'components/auth/supabase_config.dart';
 import 'rep_rank_app.dart';
 import 'theme/appearance.dart';
 import 'theme/rep_rank_theme.dart';
+import 'workout/components/local_store/workout_store.dart';
+import 'workout/components/sync/supabase_cloud_workout_records.dart';
+import 'workout/workout_services.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -87,6 +90,18 @@ Future<void> main() async {
         clearPrivacyReceipts: privacyStore.removeAccountReceipts,
         purgeAccountFiles: null,
         pending: pendingDeletion,
+      ),
+      // Real logging, goal and sync services (Anshika). The in-memory store
+      // is a stand-in until the account-scoped SQLite store is merged: swap
+      // openStore for it. Until then, records come back from the cloud.
+      workoutServicesBuilder: (scope, auth) => buildWorkoutServices(
+        scope,
+        auth,
+        openStore: (_) => InMemoryWorkoutStore(),
+        cloud: (userId) => SupabaseCloudWorkoutRecords(
+          Supabase.instance.client,
+          userId: userId,
+        ),
       ),
     ),
   );

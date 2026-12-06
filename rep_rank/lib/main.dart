@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
+
 import 'components/auth/account_deletion.dart';
 import 'components/auth/auth_gateway.dart' show Account;
 import 'components/auth/privacy_acceptance.dart';
@@ -50,7 +51,6 @@ Future<void> main() async {
     persistSessionKey: 'sb-${config.url.host.split(".").first}-auth-token',
   );
 
-
   final bool recoveryPending;
   final DeletionIntent? pendingDeletion;
   try {
@@ -79,18 +79,16 @@ Future<void> main() async {
 
   final db = await initializeDatabase();
   debugPrint(
-  'SQLite tables: ${await db.rawQuery(
-    "SELECT name FROM sqlite_master WHERE type = 'table'",
-  )}',
-);
+    'SQLite tables: ${await db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'")}',
+  );
   final localStore = SqliteSyncLocalStore(db, userId: userId);
   final cloudRecords = SupabaseCloudWorkoutRecords(client, userId: userId);
   final accountScope = AccountScope(Account(id: userId));
-  final syncService = RepRankSyncService.attach(
-       scope: accountScope,
-       local: localStore,
-       cloud: cloudRecords,
-   );
+  RepRankSyncService.attach(
+    scope: accountScope,
+    local: localStore,
+    cloud: cloudRecords,
+  );
 
   final gateway = SupabaseAuthGateway(
     Supabase.instance.client.auth,

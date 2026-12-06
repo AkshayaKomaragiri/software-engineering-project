@@ -59,10 +59,14 @@ class SqliteSyncLocalStore implements SyncLocalStore {
 
   @override
   Future<ExerciseEntry?> entryById(String entryId) async {
-    final maps = await _db.query(
-      'exercise_log',
-      where: 'exercise_log_id = ?',
-      whereArgs: [entryId],
+    final maps = await _db.rawQuery(
+      '''
+      SELECT l.*
+      FROM exercise_log l
+      JOIN workout_sessions s ON l.session_id = s.session_id
+      WHERE l.exercise_log_id = ? AND s.user_id = ?
+      ''',
+      [entryId, userId],
     );
     if (maps.isEmpty) return null;
     final row = maps.first;
@@ -90,9 +94,45 @@ class SqliteSyncLocalStore implements SyncLocalStore {
   }
 
   @override
-  Future<void> applyRemote(SyncRecord record) async {
+  Future<bool> applyRemote(SyncRecord record) async {
     final entry = record.entry;
-    await _db.transaction((txn) async {
+    if (entry.userId != userId) {
+      throw StateError('Cannot apply a record belonging to another account.');
+    }
+
+    return _db.transaction((txn) async {
+      final sessionRows = await txn.query(
+        'workout_sessions',
+        columns: ['user_id'],
+        where: 'session_id = ?',
+        whereArgs: [entry.sessionId],
+      );
+      if (sessionRows.isNotEmpty && sessionRows.first['user_id'] != userId) {
+        throw StateError('Cannot apply a record to another account session.');
+      }
+
+      final existingRows = await txn.rawQuery(
+        '''
+        SELECT l.updated_at, s.user_id
+        FROM exercise_log l
+        LEFT JOIN workout_sessions s ON l.session_id = s.session_id
+        WHERE l.exercise_log_id = ?
+        ''',
+        [entry.id],
+      );
+      if (existingRows.isNotEmpty) {
+        final existing = existingRows.first;
+        if (existing['user_id'] != userId) {
+          throw StateError(
+            'Cannot replace a record belonging to another account.',
+          );
+        }
+        final storedUpdatedAt = DateTime.parse(
+          existing['updated_at'] as String,
+        );
+        if (!entry.updatedAt.isAfter(storedUpdatedAt)) return false;
+      }
+
       // 1. Ensure workout session exists locally
       await txn.insert('workout_sessions', {
         'session_id': entry.sessionId,
@@ -129,6 +169,7 @@ class SqliteSyncLocalStore implements SyncLocalStore {
           });
         }
       }
+      return true;
     });
   }
 
@@ -138,9 +179,15 @@ class SqliteSyncLocalStore implements SyncLocalStore {
       '''
       UPDATE exercise_log 
       SET is_pending = 0 
-      WHERE exercise_log_id = ? AND updated_at <= ?
+      WHERE exercise_log_id = ?
+        AND updated_at <= ?
+        AND session_id IN (
+          SELECT session_id
+          FROM workout_sessions
+          WHERE user_id = ?
+        )
     ''',
-      [entryId, uploadedUpdatedAt.toIso8601String()],
+      [entryId, uploadedUpdatedAt.toIso8601String(), userId],
     );
   }
 

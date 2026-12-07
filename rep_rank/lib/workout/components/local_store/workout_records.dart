@@ -25,14 +25,7 @@ class SqliteWorkoutRecords implements WorkoutRecords {
       '${date.month.toString().padLeft(2, '0')}-'
       '${date.day.toString().padLeft(2, '0')}';
 
-  @override
-  Future<void> save(Session session, ExerciseEntry entry) async {
-    if (session.userId != userId ||
-        entry.userId != userId ||
-        session.id != entry.sessionId) {
-      throw StateError('Workout belongs to a different account or session');
-    }
-
+  void _validateEntry(ExerciseEntry entry) {
     if (!entry.deleted &&
         (entry.weight <= 0 ||
             entry.weight > 2000 ||
@@ -42,6 +35,17 @@ class SqliteWorkoutRecords implements WorkoutRecords {
             entry.reps > 100)) {
       throw ArgumentError('Invalid workout weight, sets, or reps');
     }
+  }
+
+  @override
+  Future<void> save(Session session, ExerciseEntry entry) async {
+    if (session.userId != userId ||
+        entry.userId != userId ||
+        session.id != entry.sessionId) {
+      throw StateError('Workout belongs to a different account or session');
+    }
+
+    _validateEntry(entry);
 
     await _db.transaction((txn) async {
       final sessionData = {

@@ -1,4 +1,4 @@
-import 'package:sqflite/sqflite.dart';
+﻿import 'package:sqflite/sqflite.dart';
 
 import '../../domain/models.dart';
 import './sync_record.dart';
@@ -14,7 +14,7 @@ class SqliteSyncLocalStore implements SyncLocalStore {
   Future<List<SyncRecord>> pendingRecords() async {
     final logRows = await _db.rawQuery(
       '''
-      SELECT l.*, s.start_time, s.user_id 
+      SELECT l.*, s.start_time, s.user_id
       FROM exercise_log l
       JOIN workout_sessions s ON l.session_id = s.session_id
       WHERE s.user_id = ? AND l.is_pending = 1
@@ -177,8 +177,8 @@ class SqliteSyncLocalStore implements SyncLocalStore {
   Future<void> markSynced(String entryId, DateTime uploadedUpdatedAt) async {
     await _db.rawUpdate(
       '''
-      UPDATE exercise_log 
-      SET is_pending = 0 
+      UPDATE exercise_log
+      SET is_pending = 0
       WHERE exercise_log_id = ?
         AND updated_at = ?
         AND session_id IN (

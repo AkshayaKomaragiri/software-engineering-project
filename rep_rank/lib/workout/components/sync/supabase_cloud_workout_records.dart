@@ -13,6 +13,7 @@
 //
 // The app's exercise ids are catalog slugs ("bench_press"); the cloud uses
 // UUIDs. The exercises.slug column (migration 20261203120000) links them.
+// Uploads go through one database function so they are atomic (see push).
 // Row-level security limits every query to the signed-in user (CON-02).
 
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -52,43 +53,35 @@ class SupabaseCloudWorkoutRecords implements CloudWorkoutRecords {
     return records;
   });
 
+  /// Uploads one entry with a single call to the `sync_exercise_entry`
+  /// database function (migration 20261203180000). Postgres runs it as one
+  /// transaction, so the session, the exercise log and its sets change
+  /// together or not at all. Sending the same version again changes nothing,
+  /// so a retry after a lost reply is safe.
   @override
   Future<void> push(SyncRecord record) => _guard(() async {
-    await _loadCatalog();
     final entry = record.entry;
-    final exerciseUuid = _uuidBySlug![entry.exerciseId];
-    if (exerciseUuid == null) {
-      throw CloudUnavailable('Unknown exercise ${entry.exerciseId}.');
-    }
-    // Parent rows first: the session, then the exercise log, then its sets.
-    await _client.from('workout_sessions').upsert({
-      'session_id': entry.sessionId,
-      'user_id': userId,
-      'start_time': _iso(dateOnly(record.sessionDate)),
-    }, onConflict: 'session_id', ignoreDuplicates: true);
-    await _client.from('exercise_log').upsert({
-      'exercise_log_id': entry.id,
-      'session_id': entry.sessionId,
-      'exercise_id': exerciseUuid,
-      'created_at': _iso(entry.createdAt),
-      'updated_at': _iso(entry.updatedAt),
-      'deleted_at': entry.deleted ? _iso(entry.updatedAt) : null,
-    }, onConflict: 'exercise_log_id');
-    if (entry.deleted) return; // a deletion keeps the old sets as history
-    await _client.from('set_log').delete().eq('exercise_log_id', entry.id);
-    await _client.from('set_log').insert([
-      for (var i = 0; i < entry.sets; i++)
-        {
-          'exercise_log_id': entry.id,
-          'weight': entry.weight,
-          'repetitions': entry.reps,
-        },
-    ]);
+    await _client.rpc(
+      'sync_exercise_entry',
+      params: {
+        'p_session_id': entry.sessionId,
+        'p_session_start': _iso(dateOnly(record.sessionDate)),
+        'p_entry_id': entry.id,
+        'p_exercise_slug': entry.exerciseId,
+        'p_created_at': _iso(entry.createdAt),
+        'p_updated_at': _iso(entry.updatedAt),
+        'p_deleted': entry.deleted,
+        'p_weight': entry.weight,
+        'p_sets': entry.sets,
+        'p_reps': entry.reps,
+      },
+    );
   });
 
   /// Turns one exercise_log row (with its session and sets) into a record.
   /// Returns null for rows the app cannot show: an exercise missing from the
-  /// app's catalog, or a live entry whose sets never finished uploading.
+  /// app's catalog, or a live entry with no sets (only possible for data
+  /// written outside the app, since uploads are atomic).
   SyncRecord? _toRecord(Map<String, dynamic> row) {
     final slug = _slugByUuid![row['exercise_id']];
     if (slug == null) return null;

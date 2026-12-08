@@ -21,17 +21,23 @@ bool sameSyncRecordSnapshot(SyncRecord first, SyncRecord second) {
   final a = first.entry;
   final b = second.entry;
   return first.sessionDate == second.sessionDate &&
-      a.id == b.id &&
-      a.userId == b.userId &&
-      a.sessionId == b.sessionId &&
-      a.exerciseId == b.exerciseId &&
-      a.weight == b.weight &&
-      a.sets == b.sets &&
-      a.reps == b.reps &&
-      a.createdAt == b.createdAt &&
-      a.updatedAt == b.updatedAt &&
-      a.deleted == b.deleted;
+      _sameEntryIdentityAndMetadata(a, b) &&
+      _sameEntryMeasurements(a, b);
 }
+
+bool _sameEntryIdentityAndMetadata(ExerciseEntry first, ExerciseEntry second) =>
+    first.id == second.id &&
+    first.userId == second.userId &&
+    first.sessionId == second.sessionId &&
+    first.exerciseId == second.exerciseId &&
+    first.createdAt == second.createdAt &&
+    first.updatedAt == second.updatedAt &&
+    first.deleted == second.deleted;
+
+bool _sameEntryMeasurements(ExerciseEntry first, ExerciseEntry second) =>
+    first.weight == second.weight &&
+    first.sets == second.sets &&
+    first.reps == second.reps;
 
 /// ADR-02 last-write-wins rule for one record.
 ///

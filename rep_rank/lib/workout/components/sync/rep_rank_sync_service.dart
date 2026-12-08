@@ -153,7 +153,7 @@ class RepRankSyncService extends SyncService {
       if (!_active) break;
       await cloud.push(record);
       if (!_active) break;
-      await _local.markSynced(record.id, record.updatedAt);
+      await _local.markSynced(record);
       pushed++;
     }
     return pushed;

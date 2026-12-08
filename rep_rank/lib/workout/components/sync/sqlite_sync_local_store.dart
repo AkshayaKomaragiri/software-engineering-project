@@ -174,21 +174,55 @@ class SqliteSyncLocalStore implements SyncLocalStore {
   }
 
   @override
-  Future<void> markSynced(String entryId, DateTime uploadedUpdatedAt) async {
-    await _db.rawUpdate(
-      '''
-      UPDATE exercise_log 
-      SET is_pending = 0 
-      WHERE exercise_log_id = ?
-        AND updated_at <= ?
-        AND session_id IN (
-          SELECT session_id
-          FROM workout_sessions
-          WHERE user_id = ?
-        )
-    ''',
-      [entryId, uploadedUpdatedAt.toIso8601String(), userId],
-    );
+  Future<void> markSynced(SyncRecord uploadedRecord) async {
+    await _db.transaction((txn) async {
+      final rows = await txn.rawQuery(
+        '''
+        SELECT l.*, s.start_time
+        FROM exercise_log l
+        JOIN workout_sessions s ON l.session_id = s.session_id
+        WHERE l.exercise_log_id = ? AND s.user_id = ? AND l.is_pending = 1
+        ''',
+        [uploadedRecord.id, userId],
+      );
+      if (rows.isEmpty) return;
+
+      final row = rows.first;
+      final setRows = await txn.query(
+        'set_log',
+        where: 'exercise_log_id = ? AND deleted_at IS NULL',
+        whereArgs: [uploadedRecord.id],
+      );
+      final firstSet = setRows.isNotEmpty ? setRows.first : null;
+      final currentRecord = SyncRecord(
+        sessionDate: _dateOnly(DateTime.parse(row['start_time'] as String)),
+        entry: ExerciseEntry(
+          id: row['exercise_log_id'] as String,
+          userId: userId,
+          sessionId: row['session_id'] as String,
+          exerciseId: row['exercise_id'] as String,
+          weight: (firstSet?['weight'] as num? ?? 0).toDouble(),
+          sets: setRows.length,
+          reps: (firstSet?['repetitions'] as num? ?? 0).toInt(),
+          createdAt: DateTime.parse(row['created_at'] as String),
+          updatedAt: DateTime.parse(row['updated_at'] as String),
+          deleted: row['deleted_at'] != null,
+        ),
+      );
+      if (!sameSyncRecordSnapshot(currentRecord, uploadedRecord)) return;
+
+      await txn.update(
+        'exercise_log',
+        {'is_pending': 0},
+        where: '''
+          exercise_log_id = ? AND is_pending = 1
+          AND session_id IN (
+            SELECT session_id FROM workout_sessions WHERE user_id = ?
+          )
+        ''',
+        whereArgs: [uploadedRecord.id, userId],
+      );
+    });
   }
 
   DateTime _dateOnly(DateTime value) {

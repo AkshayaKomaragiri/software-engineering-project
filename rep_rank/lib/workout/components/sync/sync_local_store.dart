@@ -19,9 +19,9 @@ abstract interface class SyncLocalStore {
   /// it; an applied copy is not pending.
   Future<bool> applyRemote(SyncRecord record);
 
-  /// Clears the pending flag, but only if the entry was not changed again
-  /// after the version that was uploaded ([uploadedUpdatedAt]).
-  Future<void> markSynced(String entryId, DateTime uploadedUpdatedAt);
+  /// Clears the pending flag only if the stored entry still matches the
+  /// version that was uploaded.
+  Future<void> markSynced(SyncRecord uploadedRecord);
 }
 
 /// Keeps records in memory. Used by tests, and as a stand-in until the
@@ -60,9 +60,10 @@ class InMemorySyncLocalStore implements SyncLocalStore {
   }
 
   @override
-  Future<void> markSynced(String entryId, DateTime uploadedUpdatedAt) async {
-    if (_records[entryId]?.updatedAt == uploadedUpdatedAt) {
-      _pending.remove(entryId);
+  Future<void> markSynced(SyncRecord uploadedRecord) async {
+    final current = _records[uploadedRecord.id];
+    if (current != null && sameSyncRecordSnapshot(current, uploadedRecord)) {
+      _pending.remove(uploadedRecord.id);
     }
   }
 }

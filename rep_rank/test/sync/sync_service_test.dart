@@ -278,6 +278,79 @@ void main() {
     expect(pending.single.entry.weight, 145);
   });
 
+  test('T-SYNC-06a account-scoped store operations cannot access another '
+      'account entry', () async {
+    await phone.db.insert('workout_sessions', {
+      'session_id': 'foreign-session',
+      'user_id': 'user-b',
+      'start_time': _day.toIso8601String(),
+      'updated_at': _t1.toIso8601String(),
+    });
+    await phone.db.insert('exercise_log', {
+      'exercise_log_id': 'foreign-entry',
+      'session_id': 'foreign-session',
+      'exercise_id': 'bench_press',
+      'created_at': _t1.toIso8601String(),
+      'updated_at': _t1.toIso8601String(),
+      'is_pending': 1,
+    });
+
+    expect(await phone.entry('foreign-entry'), isNull);
+    await phone.store.markSynced(record('foreign-entry', updatedAt: _t2));
+    expect(
+      (await phone.db.query(
+        'exercise_log',
+        columns: ['is_pending'],
+        where: 'exercise_log_id = ?',
+        whereArgs: ['foreign-entry'],
+      )).single['is_pending'],
+      1,
+    );
+    await expectLater(
+      phone.store.applyRemote(record('foreign-entry', updatedAt: _t2)),
+      throwsA(isA<StateError>()),
+    );
+    expect(
+      (await phone.db.query(
+        'exercise_log',
+        columns: ['session_id'],
+        where: 'exercise_log_id = ?',
+        whereArgs: ['foreign-entry'],
+      )).single['session_id'],
+      'foreign-session',
+    );
+  });
+
+  test(
+    'T-SYNC-06b applyRemote does not replace a newer stored version',
+    () async {
+      await phone.saveLocal(record('e1', weight: 150, updatedAt: _t3));
+
+      final applied = await phone.store.applyRemote(
+        record('e1', weight: 140, updatedAt: _t2),
+      );
+
+      expect(applied, isFalse);
+      expect((await phone.entry('e1'))?.weight, 150);
+      expect((await phone.store.pendingRecords()).single.entry.updatedAt, _t3);
+    },
+  );
+
+  test('T-SYNC-06c an edit with the same timestamp as the uploaded version '
+      'stays pending', () async {
+    await phone.saveLocal(record('e1', updatedAt: _t1));
+    cloud.holdPushes();
+    final running = phone.sync.syncNow();
+    await cloud.pushStarted;
+
+    await phone.saveLocal(record('e1', weight: 145, updatedAt: _t1));
+    cloud.release();
+    await running;
+
+    final pending = await phone.store.pendingRecords();
+    expect(pending.single.entry.weight, 145);
+  });
+
   test(
     'T-SYNC-07 ADR-02 a deleted entry is removed on the other device too',
     () async {

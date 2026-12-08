@@ -96,6 +96,13 @@ void main() {
 
     await _press(tester, find.text('History').last);
     await _press(tester, find.byKey(const Key('session-session-first')));
+    expect(find.text('Workout detail'), findsOneWidget);
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(find.text('Workout detail'), findsNothing);
+    expect(find.byKey(const Key('session-session-first')), findsOneWidget);
+
+    await _press(tester, find.byKey(const Key('session-session-first')));
     await _press(tester, find.byTooltip('Delete Bench Press'));
     expect(find.text('Delete this entry?'), findsOneWidget);
     gateway.emit(const AuthState.signedOut());

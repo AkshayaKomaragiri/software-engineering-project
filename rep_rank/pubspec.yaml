@@ -39,8 +39,9 @@ dependencies:
   supabase_flutter: ^2.18.3
   shared_preferences: ^2.5.6
   sqflite: ^2.4.6
-  sqflite_common_ffi_web: ^1.2.2
+  sqflite_common_ffi: ^2.4.7
   path: ^1.9.1
+  path_provider: ^2.1.6
 
 dev_dependencies:
   integration_test:
@@ -54,7 +55,6 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
-  sqflite_common_ffi: ^2.4.7
   sqlite3: 3.5.2
   analyzer: ^14.7.0
 
@@ -70,9 +70,10 @@ flutter:
   uses-material-design: true
   assets:
     - assets/exercises/
-    - path: supabase_public.json
-      transformers:
-        - package: rep_rank:bundle_auth_config
+
+  # To add assets to your application, add an assets section, like this:
+  #   - images/a_dot_burr.jpeg
+  #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

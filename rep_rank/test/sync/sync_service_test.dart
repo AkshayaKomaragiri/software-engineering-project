@@ -1,3 +1,5 @@
+import 'package:rep_rank/workout/components/local_store/sqlite_workout_store.dart';
+import 'package:rep_rank/workout/components/local_store/workout_records.dart';
 // Author: Anshika
 //
 // Sync component tests (FR-09, ADR-02, UC-05, R2, R6). Each test name starts
@@ -11,7 +13,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:path/path.dart' as path;
 import 'package:rep_rank/components/auth/account_scope.dart';
 import 'package:rep_rank/domain/models.dart' show Account;
 import 'package:rep_rank/workout/components/local_store/create_local_store.dart';
@@ -78,7 +79,8 @@ class Device {
     );
     try {
       final db = await initializeDatabase(
-        databasePath: path.join(directory.path, 'reprank.db'),
+        userId: _user,
+        directoryPath: directory.path,
       );
       final scope = AccountScope(const Account(id: _user));
       final store = SqliteSyncLocalStore(db, userId: _user);
@@ -94,39 +96,12 @@ class Device {
     }
   }
 
-  Future<void> saveLocal(SyncRecord record) async {
-    final entry = record.entry;
-    await db.transaction((txn) async {
-      await txn.insert('workout_sessions', {
-        'session_id': entry.sessionId,
-        'user_id': _user,
-        'start_time': record.sessionDate.toIso8601String(),
-        'updated_at': entry.updatedAt.toIso8601String(),
-      }, conflictAlgorithm: ConflictAlgorithm.replace);
-      await txn.insert('exercise_log', {
-        'exercise_log_id': entry.id,
-        'session_id': entry.sessionId,
-        'exercise_id': entry.exerciseId,
-        'created_at': entry.createdAt.toIso8601String(),
-        'updated_at': entry.updatedAt.toIso8601String(),
-        'deleted_at': entry.deleted ? entry.updatedAt.toIso8601String() : null,
-        'is_pending': 1,
-      }, conflictAlgorithm: ConflictAlgorithm.replace);
-      await txn.delete(
-        'set_log',
-        where: 'exercise_log_id = ?',
-        whereArgs: [entry.id],
-      );
-      for (var i = 0; i < entry.sets; i++) {
-        await txn.insert('set_log', {
-          'set_log_id': '${entry.id}_set_$i',
-          'exercise_log_id': entry.id,
-          'weight': entry.weight,
-          'repetitions': entry.reps,
-        });
-      }
-    });
-  }
+  Future<void> saveLocal(SyncRecord record) => local.save(record);
+
+  late final local = SqliteWorkoutStore(
+    SqliteWorkoutRecords(db, userId: _user),
+    store,
+  );
 
   Future<List<String>> get entryIds async => (await db.query(
     'exercise_log',

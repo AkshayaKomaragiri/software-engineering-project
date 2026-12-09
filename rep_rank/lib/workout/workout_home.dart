@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'components/service_contracts.dart';
 import 'ui/screens/account_screen.dart';
 import 'ui/screens/history_screen.dart';
+import 'ui/screens/progress_screen.dart';
 import 'ui/screens/today_screen.dart';
 import 'ui/widgets/common.dart';
 
@@ -68,7 +69,12 @@ class _RepRankWorkoutHomeState extends State<RepRankWorkoutHome> {
   Widget _page() => switch (_selected) {
     0 => TodayScreen(services: widget.services),
     1 => HistoryScreen(services: widget.services),
-    2 => widget.progressBuilder?.call(context) ?? const _ProgressSlot(),
+    2 =>
+      widget.progressBuilder?.call(context) ??
+          ProgressScreen(
+            key: ObjectKey(widget.services),
+            services: widget.services,
+          ),
     _ => AccountScreen(
       services: widget.services,
       accountAction: widget.accountAction,
@@ -132,31 +138,4 @@ class _RepRankWorkoutHomeState extends State<RepRankWorkoutHome> {
       },
     );
   }
-}
-
-class _ProgressSlot extends StatelessWidget {
-  const _ProgressSlot();
-
-  @override
-  Widget build(BuildContext context) => const ContentWidth(
-    child: SingleChildScrollView(
-      padding: EdgeInsets.all(16),
-      child: Panel(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(Icons.show_chart, size: 40),
-            SizedBox(height: 16),
-            Text('Progress is being connected'),
-            SizedBox(height: 8),
-            Text('Your recorded entries are available in History.'),
-            SizedBox(height: 16),
-            Text(
-              'Estimated 1RM is an estimate from your logged lifts, not a fitness assessment.',
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }

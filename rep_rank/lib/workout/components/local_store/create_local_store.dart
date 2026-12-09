@@ -5,7 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 DatabaseFactory get _factory {
-  if (Platform.isWindows || Platform.isLinux) {
+  if (!Platform.isAndroid && !Platform.isIOS && !Platform.isMacOS) {
     sqfliteFfiInit();
     return databaseFactoryFfi;
   }

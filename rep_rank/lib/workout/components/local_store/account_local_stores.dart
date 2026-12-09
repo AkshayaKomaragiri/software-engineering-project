@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 import '../sync/sqlite_sync_local_store.dart';
 import 'create_local_store.dart';
 import 'workout_records.dart';
+import 'sqlite_workout_store.dart';
 
 /// SQLite resources owned by one signed-in account.
 class AccountLocalStores {
@@ -21,6 +22,8 @@ class AccountLocalStores {
     _database,
     userId: userId,
   );
+
+  late final store = SqliteWorkoutStore(workoutRecords, syncLocalStore);
 
   static Future<AccountLocalStores> open({
     required String userId,

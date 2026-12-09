@@ -14,6 +14,8 @@ class Exercise {
   final List<String> aliases;
 }
 
+double estimateOneRepMax(double weight, int reps) => weight * (1 + reps / 30);
+
 class ExerciseEntry {
   const ExerciseEntry({
     required this.id,
@@ -39,7 +41,7 @@ class ExerciseEntry {
   final DateTime updatedAt;
   final bool deleted;
 
-  double get estimatedOneRepMax => weight * (1 + reps / 30);
+  double get estimatedOneRepMax => estimateOneRepMax(weight, reps);
 
   ExerciseEntry copyWith({
     double? weight,

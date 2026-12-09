@@ -11,7 +11,7 @@ abstract interface class WorkoutRecords {
   Future<List<String>> loggedExerciseIds();
   Future<int> countWorkoutsBetween(DateTime start, DateTime end);
   Future<String?> readSetting(String key);
-  Future<void> writeSetting(String key, String value);
+  Future<void> writeSetting(String key, String? value);
 }
 
 class SqliteWorkoutRecords implements WorkoutRecords {
@@ -27,7 +27,8 @@ class SqliteWorkoutRecords implements WorkoutRecords {
 
   void _validateEntry(ExerciseEntry entry) {
     if (!entry.deleted &&
-        (entry.weight <= 0 ||
+        (!entry.weight.isFinite ||
+            entry.weight <= 0 ||
             entry.weight > 2000 ||
             entry.sets < 1 ||
             entry.sets > 50 ||
@@ -139,7 +140,7 @@ class SqliteWorkoutRecords implements WorkoutRecords {
       'exercise_log',
       where: 'session_id = ? AND deleted_at IS NULL',
       whereArgs: [sessionId],
-      orderBy: 'created_at DESC',
+      orderBy: 'created_at ASC',
     );
 
     final entries = <ExerciseEntry>[];
@@ -186,7 +187,8 @@ class SqliteWorkoutRecords implements WorkoutRecords {
     );
 
     if (rows.isEmpty) return null;
-    return _decodeSession(rows.first);
+    final session = await _decodeSession(rows.first);
+    return session.entries.isEmpty ? null : session;
   }
 
   @override
@@ -273,7 +275,11 @@ class SqliteWorkoutRecords implements WorkoutRecords {
   }
 
   @override
-  Future<void> writeSetting(String key, String value) async {
+  Future<void> writeSetting(String key, String? value) async {
+    if (value == null) {
+      await _db.delete('settings', where: 'key = ?', whereArgs: [key]);
+      return;
+    }
     await _db.transaction((txn) async {
       final count = await txn.update(
         'settings',

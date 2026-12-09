@@ -140,7 +140,7 @@ void main() {
     await store.save(session(), original);
 
     final sync = SqliteSyncLocalStore(db, userId: 'user-a');
-    expect(await sync.pendingRecords(), hasLength(1));
+    final uploaded = (await sync.pendingRecords()).single;
 
     final newer = original.copyWith(
       weight: 200,
@@ -148,10 +148,10 @@ void main() {
     );
     await store.save(session(), newer);
 
-    await sync.markSynced(original.id, original.updatedAt);
+    await sync.markSynced(uploaded);
     expect(await sync.pendingRecords(), hasLength(1));
 
-    await sync.markSynced(newer.id, newer.updatedAt);
+    await sync.markSynced((await sync.pendingRecords()).single);
     expect(await sync.pendingRecords(), isEmpty);
   });
 }

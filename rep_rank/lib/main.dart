@@ -2,11 +2,8 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kDebugMode, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:sqflite/sqflite.dart';
-import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 import 'components/auth/account_deletion.dart';
-import 'components/auth/auth_gateway.dart' show Account;
 import 'components/auth/privacy_acceptance.dart';
 import 'components/auth/supabase_auth_gateway.dart';
 import 'components/auth/load_supabase_config.dart';
@@ -14,17 +11,12 @@ import 'components/auth/supabase_config.dart';
 import 'rep_rank_app.dart';
 import 'theme/appearance.dart';
 import 'theme/rep_rank_theme.dart';
-import 'workout/components/local_store/create_local_store.dart';
-import 'workout/components/sync/sqlite_sync_local_store.dart';
+import 'workout/components/local_store/workout_store.dart';
 import 'workout/components/sync/supabase_cloud_workout_records.dart';
-import 'workout/components/sync/rep_rank_sync_service.dart';
-import 'components/auth/account_scope.dart';
+import 'workout/workout_services.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  if (kIsWeb) {
-    databaseFactory = databaseFactoryFfiWeb;
-  }
   final SupabaseConfig config;
   try {
     config = await loadSupabaseConfig(
@@ -41,7 +33,6 @@ Future<void> main() async {
     );
     return;
   }
-
   final recoveryStore = DeviceRecoveryIntentStore(config.url.origin);
   final journal = DeviceDeletionJournal(config.url.origin);
   final privacyStore = DevicePrivacyAcceptanceStore(config.url.origin);
@@ -50,7 +41,6 @@ Future<void> main() async {
   final sessionStorage = SharedPreferencesLocalStorage(
     persistSessionKey: 'sb-${config.url.host.split(".").first}-auth-token',
   );
-
   final bool recoveryPending;
   final DeletionIntent? pendingDeletion;
   try {
@@ -74,21 +64,6 @@ Future<void> main() async {
     );
     return;
   }
-  final client = Supabase.instance.client;
-  final userId = client.auth.currentUser?.id ?? 'guest_user';
-
-  final db = await initializeDatabase();
-  debugPrint(
-    'SQLite tables: ${await db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'")}',
-  );
-  final localStore = SqliteSyncLocalStore(db, userId: userId);
-  final cloudRecords = SupabaseCloudWorkoutRecords(client, userId: userId);
-  final accountScope = AccountScope(Account(id: userId));
-  RepRankSyncService.attach(
-    scope: accountScope,
-    local: localStore,
-    cloud: cloudRecords,
-  );
 
   final gateway = SupabaseAuthGateway(
     Supabase.instance.client.auth,
@@ -115,6 +90,18 @@ Future<void> main() async {
         clearPrivacyReceipts: privacyStore.removeAccountReceipts,
         purgeAccountFiles: null,
         pending: pendingDeletion,
+      ),
+      // Real logging, goal and sync services (Anshika). The in-memory store
+      // is a stand-in until the account-scoped SQLite store is merged: swap
+      // openStore for it. Until then, records come back from the cloud.
+      workoutServicesBuilder: (scope, auth) => buildWorkoutServices(
+        scope,
+        auth,
+        openStore: (_) => InMemoryWorkoutStore(),
+        cloud: (userId) => SupabaseCloudWorkoutRecords(
+          Supabase.instance.client,
+          userId: userId,
+        ),
       ),
     ),
   );

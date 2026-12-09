@@ -1,0 +1,1 @@
+Windows Flutter coverage: 2,225 / 3,028 lines (73.48%). Default suite, 113 passed and 1 opt-in skip.

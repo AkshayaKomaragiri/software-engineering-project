@@ -1,0 +1,86 @@
+# Rep Rank P3 final testing evidence
+
+Application commit `1fa3336268ec856d50d225f7cee70255c52936c1`. [Candidate PR #41](https://github.com/AkshayaKomaragiri/software-engineering-project/pull/41). Release inventory **16 PASS, 2 PARTIAL, 0 FAIL, 1 NOT RUN**. T18 and T19 have Android results, with iOS work open. T16 has a network feasibility probe and zero qualifying cold starts. A conflicting summary (16/1/0/2) would classify T19 as unexecuted, but actual bounds and 16 edge-tap records now exist. No case has a verified status change after the completed Android quality run.
+
+## Evidence key
+
+- **E01 · Android acceptance:** 11 integrated emulator scenarios passed. The evidence originated from AI-assisted operation of real emulators and a disposable Supabase backend. Offline force-stop History was independently corroborated by the measured no-default-network state. Selected screenshots are included below; the Android device checks do not establish physical-device behavior. iPhone 18 Pro / iOS 27.2 simulator results at the same SHA were reported by the operator (8 passed). Original iOS logs and screenshots were unavailable for independent inspection. See [iOS simulator scenario and screenshot index](evidence/1fa3336/ios-simulator-execution.md).
+- **E02 · Final follow-up:** T02, T05, T06, T08, T09, T14 and T15 closed on the unchanged candidate. T08 used real RPC replay after the first response was discarded. T14 used one Android reconnect order. The [historical provider and RLS evidence](https://github.com/AkshayaKomaragiri/software-engineering-project/blob/d8cb68f838fa52b274eb08b7164c3459413017a7/docs/p3/veda-p3-evidence-notes.md#database-assertions-and-endpoint-scenarios) records 65/65 pgTAP assertions on an earlier auth schema baseline. The equivalent-tree Mac opt-in provider case passed separately. Neither result is part of the default 113 tests. Exact-candidate T08 and T15 evidence is included separately. The T15 token and ownership results do not verify bcrypt or its work factor; direct verification of factor 12 remains open.
+- **E03 · Quality:** Android 17, 420 dpi, 1080×2400. T18 exercised all four portrait/landscape/portrait round trips with draft retention. T19 recorded Android accessibility bounds and 16/16 sampled edge taps; 24 dp maps to 63 physical px at 420 dpi under the documented native CSS-layout comparison. It does not establish all hit perimeters or iOS behavior. T16 guest throughput was 21.27–32.07 Mbps and did not establish the required 307–314 Mbps. The debug APK also does not satisfy the release build condition.
+- **E04 · Automation:** [exact-SHA Actions run](https://github.com/AkshayaKomaragiri/software-engineering-project/actions/runs/48218951162) and [draft PR Actions run](https://github.com/AkshayaKomaragiri/software-engineering-project/actions/runs/48218831805) passed. Default Flutter: 113 passed, one opt-in skip and zero failures; the 24 SQLite/sync cases are included. Exact run coverage: 2,227/3,028 lines (73.55%). Windows: 2,225/3,028 (73.48%). No branch or mutation result. [Oracle audit](evidence/1fa3336/oracle-audit.md): 0/113 with no assertion, 0/113 no-throw-only. Complexity: 733 scanned, maximum 10, zero violations. [Exact run metadata](evidence/1fa3336/run-48218951162.json), [PR run metadata](evidence/1fa3336/run-48218831805.json).
+
+## Historical PR #25 draft
+
+The [original contribution draft at the PR #25 merge](https://github.com/AkshayaKomaragiri/software-engineering-project/blob/7e0ab4a765f53813fffba4e1ad3486d8aaf3bdbb/docs/p3/veda-p3-submission-drafts.md) is preserved. Its earlier execution statuses are historical. Use this index for final candidate results. The draft is absent from the evidence branch base, so this notice links to it without duplicating the historical document.
+
+## Original inventory
+
+| ID | Original requirement and expected result | Actual steps and observed result | Status | Evidence or remaining work |
+| --- | --- | --- | --- | --- |
+| T01 | FR-01 / UC-01. Save known weight, sets and reps. Read back the exact entered values. | Saved 135 lb, 3 × 10 on integrated Android. History matched all three inputs. | PASS | [Entry](evidence/1fa3336/Android__04-record-form.png), [History](evidence/1fa3336/Android__07-offline-workout-detail.png) |
+| T02 | FR-01 / UC-01 A3. Missing or invalid weight, sets or reps must identify the invalid field, retain valid inputs and save nothing. | On a fresh Android account, held valid companions at 135 lb, 3 sets or 8 reps as appropriate. Submitted each blank field, negative weight, zero sets and reps, text and non-finite weight, fractional counts, and values above each cap. All 13 showed the correct field error, retained valid companions and showed no save confirmation. History and the server remained empty. | PASS | [Case assertions and UI text](evidence/1fa3336/Follow-up__T02-invalid-fields.json), [empty History](evidence/1fa3336/Follow-up__T02-history-after.png), [no-save result](evidence/1fa3336/Follow-up__T02-no-save.json). Individual captures are named T02-<case>.png. |
+| T03 | FR-02 / UC-02. Close and reopen the app and see the saved workout unchanged. | Forced the Android process to stop and reopened without an active network. History retained the original date and 135 lb, 3 × 10. The iOS simulator run also reported persistence. | PASS | [Network](evidence/1fa3336/Android__offline-network.txt), relaunch (see scoped summary above), [History](evidence/1fa3336/Android__07-offline-workout-detail.png) |
+| T04 | FR-03 / UC-01. Select an exercise with multiple logs and show its most recent performance. | Selected Bench Press with two dated logs and saw the newer Dec 7, 126 lb entry. | PASS | [Previous performance](evidence/1fa3336/Android__27-most-recent-among-two-workouts.png), Flutter results (see scoped summary above) |
+| T05 | FR-04 / UC-03. Show correct estimated 1RM on three dates, including 100 lb at 5 reps ≈116.67 lb. | Seeded the original dated values on Bench Press, including competing same-day values, another exercise and a deleted outlier. Android showed Nov 28, 29, and 30 at 100, 116.7, and 120 lb, respectively. The unchanged production calculator returned 100, 116.66666666666667, and 120 lb. The chart uses one decimal for the non-integral label and excluded the other exercise and deleted point. | PASS | [Seeded inputs](evidence/1fa3336/Follow-up__T05-fixture.json), [chart](evidence/1fa3336/Follow-up__T05-three-date-progress.png), [calculator](evidence/1fa3336/Follow-up__T05-exact-calculator.log) |
+| T06 | FR-09 / UC-05 / ADR-02. Save on A while online, sign into B with the same account, and retrieve the same workout from the cloud. | Verified A had an active network, entered a new workout at 100 lb, 3 × 5 and confirmed the single owner cloud record with the same values. The peer was signed out until after the save. Signed in on B and retrieved the identical workout. A different account saw zero rows. | PASS | Active network (see scoped summary above), [A save](evidence/1fa3336/Follow-up__T06-A-online-save.png), [cloud result](evidence/1fa3336/Follow-up__T06-cloud.json), [B History](evidence/1fa3336/Follow-up__T06-B-retrieved.png) |
+| T07 | FR-02 / FR-09 / ADR-02. Retain a workout saved offline and synchronize it after reconnect. | Saved 135 lb, 3 × 10 offline, reopened and verified History, then reconnected. The server held the original record before the later edit. | PASS | [Offline History](evidence/1fa3336/Android__07-offline-workout-detail.png), online sync (see scoped summary above), server row before later edit reconnect (see scoped summary above) |
+| T08 | ADR-02. Retry the same workout after a lost acknowledgement without duplicating records. | Submitted an authenticated upload to the actual sync RPC and deliberately did not read the response. Independently verified the first upload committed. Replayed the identical request and compared the graph. One session, one exercise entry and two sets remained. IDs and values were identical, and the replay RPC returned false. | PASS | [Before and after replay](evidence/1fa3336/Follow-up__T08-lost-ack-replay.json). This exercises the actual provider sync boundary. |
+| T09 | FR-08 / UC-05. Wrong credentials deny private access and correct credentials grant it. | On Android, entered a wrong password for the new test account. The app displayed “The email or password is incorrect” and stayed signed out. Entered the correct password for the same account, accepted the privacy gate, and reached private Today navigation. | PASS | Wrong password (see scoped summary above), private Today (see scoped summary above) |
+| T10 | QAS-02 / ADR-03 / UC-05 E3. B cannot retrieve A's private workout. | Queried A's exact row while authenticated as B. B returned zero rows, A returned one, and integrated Android B had empty History. | PASS | [Final same-row probe](evidence/1fa3336/Follow-up__T15-token-matrix.json), [Android B](evidence/1fa3336/Android__17-account-b-empty.png) |
+| T11 | QAS-02 / ADR-03. Deny B's attempt to insert under A, creating no row for A. | B's real provider insert returned HTTP 403 / SQLSTATE 42501. A still saw one original workout and zero rows with the attempted inserted ID. | PASS | [Authorization matrix](evidence/1fa3336/Follow-up__T15-token-matrix.json), equivalent-tree provider case (see scoped summary above) |
+| T12 | FR-10 / UC-01. Search by name and select a matching exercise for logging. | Searched for Bench Press, selected it, and saved the workout from its entry form. | PASS | [Search](evidence/1fa3336/Android__03-exercise-search.png), [form](evidence/1fa3336/Android__04-record-form.png) |
+| T13 | FR-07 / UC-04. Create a new email account through the configured third-party provider. | Two integrated Android registrations created accounts through local Supabase. Email confirmation was disabled in this environment. | PASS | Android acceptance (see scoped summary above), provider result (see scoped summary above) |
+| T14 | ADR-02 / P2 Q-02. Edit the same synchronized record on both offline devices, reconnect both, discard the older edit, and display the later value on both. | Synced one starting record at 100 lb, then confirmed both emulators had no active network. A saved 105 lb first and B saved 110 lb later while both remained offline. The cloud still held 100 lb. Reconnected B first, then A. The server retained the same record ID and the 110 lb revision. Both Android History screens displayed 110 lb, 3 sets of 5. | PASS | [Offline and reconnect chronology](evidence/1fa3336/Follow-up__T14-timeline.json), [A History](evidence/1fa3336/Follow-up__T14-final-5554.png), [B History](evidence/1fa3336/Follow-up__T14-final-5556.png). The supplemental reverse reconnect order and independent additions were not exercised in this session. |
+| T15 | QR-01 / QAS-02. On the same protected workout row, valid owner gets HTTP 200/one row, malformed and expired tokens get 401, no user token and B get zero rows, B cannot insert for A, and A retains one. | Used an owner workout session on the final disposable schema and the same REST filter for every read. A real 60-second signed token returned 200/one row while valid, then 401 after expiry. Malformed returned 401, anonymous and B returned 200/zero rows, B's insert returned 403/42501, and A's controls found one original row and no unauthorized row. The short-expiry auth instance shared only the disposable test backend and was stopped and removed afterward. | PASS | [Token, read and write statuses](evidence/1fa3336/Follow-up__T15-token-matrix.json) |
+| T16 | QR-02 / QAS-01. At 307–314 Mbps, ten process-cold launches per supported Android and iOS release profile must each reach first interactivity in under 2.0 s. | Six Android emulator-host measurements ranged from 21.27 to 32.07 Mbps. None qualified. The installed debug APK and lack of first-interactive instrumentation also prevent a qualifying release-profile series. No qualifying launches were timed. | NOT RUN | Throughput trials and method (see scoped summary above). Ten release-profile measurements per platform remain open. |
+| T17 | QR-03 / QAS-03. Exact candidate CI must pass, with maximum complexity ≤10 and zero violations. | Verified checkout of the submitted SHA and the successful CI step. **733 functions, max 10, zero violations.** | PASS | [Exact SHA CI](https://github.com/AkshayaKomaragiri/software-engineering-project/actions/runs/48218951162), CI log (see scoped summary above) |
+| T18 | QR-04. All four primary screens on both platforms remain usable through portrait → landscape → portrait, including keyboard and workout entry, without crash, lost values or trapped controls. | Android passed the four screen round trips, landscape navigation and exercised primary actions. The Bench Press query and 137.5 lb, 4 sets and 9 reps survived the keyboard-visible rotations. Dismissing the landscape keyboard restored access to results and Save entry. Integrated iOS round trips remain unverified. | PARTIAL | Android screenshots and execution log (see scoped summary above). |
+| T19 | QR-05. Actual hit regions ≥24 × 24 CSS px with documented unit mapping and correct edge-tap activation. | Measured Android accessibility bounds at 420 dpi (2.625 px/dp) and checked 16 edge taps. All sampled taps invoked the intended action. No sampled full target was confirmed below 24 dp per side under the documented native mapping. iOS and unsampled perimeters remain unverified. | PARTIAL | Native measurements, mapping and edge results (see scoped summary above). |
+
+## Reproduction
+
+From `rep_rank/` on Flutter 3.50.1/Dart 3.14.0:
+
+```sh
+flutter pub get
+flutter analyze --no-pub
+flutter test --no-pub --coverage --reporter expanded
+flutter test --no-pub --reporter expanded test/local_store test/sync
+dart run tool/complexity.dart --max 10 lib
+```
+
+See [the integrated setup notes](https://github.com/AkshayaKomaragiri/software-engineering-project/blob/1fa3336268ec856d50d225f7cee70255c52936c1/docs/p3/integration-verification.md) for a disposable Supabase project and Android debug build. A separate authentic provider run uses only disposable accounts and configuration. No production credentials or configuration are required for this evidence.
+
+## Selected evidence files
+
+Every item in this directory applies to the application SHA above, except that the oracle audit script is an audit utility and did not modify the application. Original raw logs and sensitive-screen candidates were kept out of this proposed publication set. Action logs and artifacts remain accessible from their run IDs.
+
+- [Android Quality/T16-local-network-probe.json](evidence/1fa3336/Android-Quality__T16-local-network-probe.json)
+- [Android Quality/T18-entry-return-values.png](evidence/1fa3336/Android-Quality__T18-entry-return-values.png)
+- [Android Quality/T18-progress-landscape-estimates-visible.png](evidence/1fa3336/Android-Quality__T18-progress-landscape-estimates-visible.png)
+- [Android Quality/T18-search-landscape-after-dismiss.png](evidence/1fa3336/Android-Quality__T18-search-landscape-after-dismiss.png)
+- [Android Quality/T19-android-measurements.csv](evidence/1fa3336/Android-Quality__T19-android-measurements.csv)
+- [Android Quality/T19-edge-results.json](evidence/1fa3336/Android-Quality__T19-edge-results.json)
+- [Android/03-exercise-search.png](evidence/1fa3336/Android__03-exercise-search.png)
+- [Android/04-record-form.png](evidence/1fa3336/Android__04-record-form.png)
+- [Android/07-offline-workout-detail.png](evidence/1fa3336/Android__07-offline-workout-detail.png)
+- [Android/17-account-b-empty.png](evidence/1fa3336/Android__17-account-b-empty.png)
+- [Android/27-most-recent-among-two-workouts.png](evidence/1fa3336/Android__27-most-recent-among-two-workouts.png)
+- [Android/offline-network.txt](evidence/1fa3336/Android__offline-network.txt)
+- [Follow-up/T02-history-after.png](evidence/1fa3336/Follow-up__T02-history-after.png)
+- [Follow-up/T02-invalid-fields.json](evidence/1fa3336/Follow-up__T02-invalid-fields.json)
+- [Follow-up/T02-no-save.json](evidence/1fa3336/Follow-up__T02-no-save.json)
+- [Follow-up/T05-exact-calculator.log](evidence/1fa3336/Follow-up__T05-exact-calculator.log)
+- [Follow-up/T05-fixture.json](evidence/1fa3336/Follow-up__T05-fixture.json)
+- [Follow-up/T05-three-date-progress.png](evidence/1fa3336/Follow-up__T05-three-date-progress.png)
+- [Follow-up/T06-A-online-save.png](evidence/1fa3336/Follow-up__T06-A-online-save.png)
+- [Follow-up/T06-B-retrieved.png](evidence/1fa3336/Follow-up__T06-B-retrieved.png)
+- [Follow-up/T06-cloud.json](evidence/1fa3336/Follow-up__T06-cloud.json)
+- [Follow-up/T08-lost-ack-replay.json](evidence/1fa3336/Follow-up__T08-lost-ack-replay.json)
+- [Follow-up/T14-final-5554.png](evidence/1fa3336/Follow-up__T14-final-5554.png)
+- [Follow-up/T14-final-5556.png](evidence/1fa3336/Follow-up__T14-final-5556.png)
+- [Follow-up/T14-timeline.json](evidence/1fa3336/Follow-up__T14-timeline.json)
+- [Follow-up/T15-token-matrix.json](evidence/1fa3336/Follow-up__T15-token-matrix.json)
+- [GitHub/coverage-48218951162/lcov.info](evidence/1fa3336/GitHub__coverage-48218951162__lcov.info)
+- [Windows/complexity.log](evidence/1fa3336/Windows__complexity.log)
+- [Windows/coverage-summary.txt](evidence/1fa3336/Windows__coverage-summary.txt)

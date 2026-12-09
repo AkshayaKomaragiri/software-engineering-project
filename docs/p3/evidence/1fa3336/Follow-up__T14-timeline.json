@@ -1,0 +1,120 @@
+[
+  {
+    "utc": "2026-12-09T03:44:19.714325+00:00",
+    "event": "baseline same synced record",
+    "data": {
+      "id": "3a3278e1-5aad-4552-9ce1-4413b80251fd",
+      "updated_at": "2026-12-09T03:43:07.323785+00:00",
+      "sets": [
+        [
+          100.0,
+          5
+        ],
+        [
+          100.0,
+          5
+        ],
+        [
+          100.0,
+          5
+        ]
+      ]
+    }
+  },
+  {
+    "utc": "2026-12-09T03:44:21.157468+00:00",
+    "event": "5554 offline",
+    "data": "Active default network: none"
+  },
+  {
+    "utc": "2026-12-09T03:44:21.255610+00:00",
+    "event": "5556 offline",
+    "data": "Active default network: none"
+  },
+  {
+    "utc": "2026-12-09T03:44:45.541698+00:00",
+    "event": "5554 saved 105 lb offline",
+    "data": "Active default network: none"
+  },
+  {
+    "utc": "2026-12-09T03:45:05.524799+00:00",
+    "event": "5556 saved 110 lb offline",
+    "data": "Active default network: none"
+  },
+  {
+    "utc": "2026-12-09T03:45:05.871966+00:00",
+    "event": "server unchanged while both devices offline",
+    "data": {
+      "id": "3a3278e1-5aad-4552-9ce1-4413b80251fd",
+      "updated_at": "2026-12-09T03:43:07.323785+00:00",
+      "sets": [
+        [
+          100.0,
+          5
+        ],
+        [
+          100.0,
+          5
+        ],
+        [
+          100.0,
+          5
+        ]
+      ]
+    }
+  },
+  {
+    "utc": "2026-12-09T03:45:21.074180+00:00",
+    "event": "5556 reconnected and synced",
+    "data": {
+      "id": "3a3278e1-5aad-4552-9ce1-4413b80251fd",
+      "updated_at": "2026-12-09T03:44:58.91764+00:00",
+      "sets": [
+        [
+          110.0,
+          5
+        ],
+        [
+          110.0,
+          5
+        ],
+        [
+          110.0,
+          5
+        ]
+      ]
+    }
+  },
+  {
+    "utc": "2026-12-09T03:45:35.784976+00:00",
+    "event": "5554 reconnected and synced",
+    "data": {
+      "id": "3a3278e1-5aad-4552-9ce1-4413b80251fd",
+      "updated_at": "2026-12-09T03:44:58.91764+00:00",
+      "sets": [
+        [
+          110.0,
+          5
+        ],
+        [
+          110.0,
+          5
+        ],
+        [
+          110.0,
+          5
+        ]
+      ]
+    }
+  },
+  {
+    "utc": "2026-12-09T03:45:46.089453+00:00",
+    "event": "5554 History displayed later edit",
+    "data": 110
+  },
+  {
+    "utc": "2026-12-09T03:45:56.957152+00:00",
+    "event": "5556 History displayed later edit",
+    "data": 110
+  }
+]

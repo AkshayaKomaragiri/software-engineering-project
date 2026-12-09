@@ -1,3 +1,7 @@
+import 'package:sqflite_common_ffi/sqflite_ffi.dart'
+    show databaseFactoryFfi, sqfliteFfiInit;
+import 'package:sqflite/sqflite.dart';
+
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +10,11 @@ import 'package:rep_rank/components/auth/auth_gateway.dart';
 import 'package:rep_rank/workout/components/local_store/account_scope_storage.dart';
 
 void main() {
+  setUpAll(() {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  });
+
   test('T-STORE-11 CON-02: account scope closes SQLite', () async {
     final directory = await Directory.systemTemp.createTemp('scope_storage_');
 

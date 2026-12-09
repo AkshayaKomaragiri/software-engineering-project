@@ -1,3 +1,6 @@
+import 'package:sqflite_common_ffi/sqflite_ffi.dart'
+    show databaseFactoryFfi, sqfliteFfiInit;
+
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +11,11 @@ import 'package:rep_rank/workout/components/local_store/workout_records.dart';
 import 'package:rep_rank/workout/components/sync/sqlite_sync_local_store.dart';
 
 void main() {
+  setUpAll(() {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  });
+
   late Directory tempDir;
   late Database db;
   late SqliteWorkoutRecords store;

@@ -29,6 +29,11 @@ CREATE TABLE set_log (
     FOREIGN KEY (exercise_log_id) REFERENCES exercise_log(exercise_log_id) ON DELETE CASCADE
 );
 
+CREATE TABLE settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
 CREATE INDEX idx_local_sessions_user ON workout_sessions(user_id);
 CREATE INDEX idx_local_logs_session ON exercise_log(session_id);
 CREATE INDEX idx_local_logs_pending ON exercise_log(is_pending);

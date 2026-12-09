@@ -1,8 +1,8 @@
 import 'package:sqflite/sqflite.dart';
 
 import '../../domain/models.dart';
-import './sync_record.dart';
-import './sync_local_store.dart';
+import 'sync_record.dart';
+import 'sync_local_store.dart';
 
 class SqliteSyncLocalStore implements SyncLocalStore {
   SqliteSyncLocalStore(this._db, {required this.userId});
@@ -11,85 +11,61 @@ class SqliteSyncLocalStore implements SyncLocalStore {
   final String userId;
 
   @override
-  Future<List<SyncRecord>> pendingRecords() async {
-    final logRows = await _db.rawQuery(
+  Future<List<SyncRecord>> pendingRecords() => _db.transaction((txn) async {
+    final rows = await txn.rawQuery(
       '''
-      SELECT l.*, s.start_time, s.user_id 
+      SELECT l.*, s.start_time
       FROM exercise_log l
       JOIN workout_sessions s ON l.session_id = s.session_id
       WHERE s.user_id = ? AND l.is_pending = 1
-    ''',
+      ''',
       [userId],
     );
-
-    final records = <SyncRecord>[];
-    for (final logRow in logRows) {
-      final logId = logRow['exercise_log_id'] as String;
-
-      final setRows = await _db.query(
-        'set_log',
-        where: 'exercise_log_id = ? AND deleted_at IS NULL',
-        whereArgs: [logId],
-      );
-
-      final firstSet = setRows.isNotEmpty ? setRows.first : null;
-
-      records.add(
-        SyncRecord(
-          sessionDate: _dateOnly(
-            DateTime.parse(logRow['start_time'] as String),
-          ),
-          entry: ExerciseEntry(
-            id: logId,
-            userId: userId,
-            sessionId: logRow['session_id'] as String,
-            exerciseId: logRow['exercise_id'] as String, // catalog slug
-            weight: (firstSet?['weight'] as num? ?? 0).toDouble(),
-            sets: setRows.length,
-            reps: (firstSet?['repetitions'] as num? ?? 0).toInt(),
-            createdAt: DateTime.parse(logRow['created_at'] as String),
-            updatedAt: DateTime.parse(logRow['updated_at'] as String),
-            deleted: logRow['deleted_at'] != null,
-          ),
-        ),
-      );
-    }
-    return records;
-  }
+    return [for (final row in rows) await _readRecord(txn, row)];
+  });
 
   @override
-  Future<ExerciseEntry?> entryById(String entryId) async {
-    final maps = await _db.rawQuery(
+  Future<ExerciseEntry?> entryById(String entryId) => _db.transaction((
+    txn,
+  ) async {
+    final rows = await txn.rawQuery(
       '''
-      SELECT l.*
-      FROM exercise_log l
-      JOIN workout_sessions s ON l.session_id = s.session_id
-      WHERE l.exercise_log_id = ? AND s.user_id = ?
-      ''',
+          SELECT l.*, s.start_time
+          FROM exercise_log l
+          JOIN workout_sessions s ON l.session_id = s.session_id
+          WHERE l.exercise_log_id = ? AND s.user_id = ?
+          ''',
       [entryId, userId],
     );
-    if (maps.isEmpty) return null;
-    final row = maps.first;
+    return rows.isEmpty ? null : (await _readRecord(txn, rows.single)).entry;
+  });
 
-    final setRows = await _db.query(
+  Future<SyncRecord> _readRecord(
+    DatabaseExecutor db,
+    Map<String, Object?> row,
+  ) async {
+    final id = row['exercise_log_id'] as String;
+    final sets = await db.query(
       'set_log',
-      where: 'exercise_log_id = ?',
-      whereArgs: [entryId],
+      where: 'exercise_log_id = ? AND deleted_at IS NULL',
+      whereArgs: [id],
+      orderBy: 'set_log_id ASC',
     );
-
-    final firstSet = setRows.isNotEmpty ? setRows.first : null;
-
-    return ExerciseEntry(
-      id: row['exercise_log_id'] as String,
-      userId: userId,
-      sessionId: row['session_id'] as String,
-      exerciseId: row['exercise_id'] as String,
-      weight: (firstSet?['weight'] as num? ?? 0).toDouble(),
-      sets: setRows.length,
-      reps: (firstSet?['repetitions'] as num? ?? 0).toInt(),
-      createdAt: DateTime.parse(row['created_at'] as String),
-      updatedAt: DateTime.parse(row['updated_at'] as String),
-      deleted: row['deleted_at'] != null,
+    final firstSet = sets.isEmpty ? null : sets.first;
+    return SyncRecord(
+      sessionDate: dateOnly(DateTime.parse(row['start_time'] as String)),
+      entry: ExerciseEntry(
+        id: id,
+        userId: userId,
+        sessionId: row['session_id'] as String,
+        exerciseId: row['exercise_id'] as String,
+        weight: (firstSet?['weight'] as num? ?? 0).toDouble(),
+        sets: sets.length,
+        reps: (firstSet?['repetitions'] as num? ?? 0).toInt(),
+        createdAt: DateTime.parse(row['created_at'] as String),
+        updatedAt: DateTime.parse(row['updated_at'] as String),
+        deleted: row['deleted_at'] != null,
+      ),
     );
   }
 
@@ -187,28 +163,7 @@ class SqliteSyncLocalStore implements SyncLocalStore {
       );
       if (rows.isEmpty) return;
 
-      final row = rows.first;
-      final setRows = await txn.query(
-        'set_log',
-        where: 'exercise_log_id = ? AND deleted_at IS NULL',
-        whereArgs: [uploadedRecord.id],
-      );
-      final firstSet = setRows.isNotEmpty ? setRows.first : null;
-      final currentRecord = SyncRecord(
-        sessionDate: _dateOnly(DateTime.parse(row['start_time'] as String)),
-        entry: ExerciseEntry(
-          id: row['exercise_log_id'] as String,
-          userId: userId,
-          sessionId: row['session_id'] as String,
-          exerciseId: row['exercise_id'] as String,
-          weight: (firstSet?['weight'] as num? ?? 0).toDouble(),
-          sets: setRows.length,
-          reps: (firstSet?['repetitions'] as num? ?? 0).toInt(),
-          createdAt: DateTime.parse(row['created_at'] as String),
-          updatedAt: DateTime.parse(row['updated_at'] as String),
-          deleted: row['deleted_at'] != null,
-        ),
-      );
+      final currentRecord = await _readRecord(txn, rows.single);
       if (!sameSyncRecordSnapshot(currentRecord, uploadedRecord)) return;
 
       await txn.update(
@@ -223,10 +178,5 @@ class SqliteSyncLocalStore implements SyncLocalStore {
         whereArgs: [uploadedRecord.id, userId],
       );
     });
-  }
-
-  DateTime _dateOnly(DateTime value) {
-    final local = value.toLocal();
-    return DateTime(local.year, local.month, local.day);
   }
 }

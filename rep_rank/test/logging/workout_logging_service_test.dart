@@ -59,7 +59,10 @@ void main() {
 
   test('T-LOG-01 FR-01 the saved weight, sets and reps match what was '
       'entered, decimals included', () async {
-    final result = await logging.recordEntry('bench_press', input('135', '3', '8'));
+    final result = await logging.recordEntry(
+      'bench_press',
+      input('135', '3', '8'),
+    );
     now = now.add(const Duration(minutes: 5));
     await logging.recordEntry('back_squat', input(' 102.5 ', '5', '5'));
 
@@ -94,7 +97,10 @@ void main() {
 
   test('T-LOG-03 UC-01 A3 each bad field is named, a good field is not, '
       'and nothing is saved', () async {
-    final result = await logging.recordEntry('bench_press', input('', '0', '8'));
+    final result = await logging.recordEntry(
+      'bench_press',
+      input('', '0', '8'),
+    );
 
     expect(result, isA<InvalidEntry>());
     final errors = (result as InvalidEntry).errors;
@@ -128,12 +134,18 @@ void main() {
   test('T-LOG-05 UC-01 A4 a save that cannot be stored is reported and '
       'leaves nothing behind; the retry saves exactly one entry', () async {
     store.failSaves = true;
-    final failed = await logging.recordEntry('bench_press', input('135', '3', '8'));
+    final failed = await logging.recordEntry(
+      'bench_press',
+      input('135', '3', '8'),
+    );
     expect(failed, isA<StorageFailed>());
     expect(await logging.history(), isEmpty);
 
     store.failSaves = false;
-    final retried = await logging.recordEntry('bench_press', input('135', '3', '8'));
+    final retried = await logging.recordEntry(
+      'bench_press',
+      input('135', '3', '8'),
+    );
     expect(retried, isA<SavedEntry>());
     expect((await logging.history()).single.entries, hasLength(1));
   });
@@ -152,37 +164,44 @@ void main() {
     expect(previous.date, DateTime(2026, 11, 30));
   });
 
-  test('T-LOG-07 UC-01 A2 an exercise never logged has no previous record',
-      () async {
-    await logging.recordEntry('back_squat', input('185', '3', '5'));
-    expect(await logging.previousPerformance('bench_press'), isNull);
-  });
+  test(
+    'T-LOG-07 UC-01 A2 an exercise never logged has no previous record',
+    () async {
+      await logging.recordEntry('back_squat', input('185', '3', '5'));
+      expect(await logging.previousPerformance('bench_press'), isNull);
+    },
+  );
 
-  test('T-LOG-08 ADR-02 an edit keeps the entry and session, gets a newer '
-      'updated_at even if the clock has not moved, and waits for sync',
-      () async {
-    final saved =
-        (await logging.recordEntry('bench_press', input('135', '3', '8')))
-            as SavedEntry;
-    await store.markSynced(saved.entry.id, saved.entry.updatedAt);
+  test(
+    'T-LOG-08 ADR-02 an edit keeps the entry and session, gets a newer '
+    'updated_at even if the clock has not moved, and waits for sync',
+    () async {
+      final saved = (await logging.recordEntry(
+        'bench_press',
+        input('135', '3', '8'),
+      )) as SavedEntry;
+      await store.markSynced((await store.pendingRecords()).single);
 
-    final edited =
-        (await logging.updateEntry(saved.entry, input('140', '3', '8')))
-            as SavedEntry;
+      final edited = (await logging.updateEntry(
+        saved.entry,
+        input('140', '3', '8'),
+      )) as SavedEntry;
 
-    expect(edited.entry.id, saved.entry.id);
-    expect(edited.entry.sessionId, saved.entry.sessionId);
-    expect(edited.entry.weight, 140);
-    expect(edited.entry.updatedAt.isAfter(saved.entry.updatedAt), isTrue);
-    final pending = await store.pendingRecords();
-    expect(pending.single.entry.weight, 140);
-  });
+      expect(edited.entry.id, saved.entry.id);
+      expect(edited.entry.sessionId, saved.entry.sessionId);
+      expect(edited.entry.weight, 140);
+      expect(edited.entry.updatedAt.isAfter(saved.entry.updatedAt), isTrue);
+      final pending = await store.pendingRecords();
+      expect(pending.single.entry.weight, 140);
+    },
+  );
 
   test('T-LOG-09 ADR-02 UC-02 a delete is soft: the entry disappears from '
       'every view but is kept, marked deleted, for sync', () async {
-    final saved =
-        (await logging.recordEntry('bench_press', input('135', '3', '8')))
-            as SavedEntry;
+    final saved = (await logging.recordEntry(
+      'bench_press',
+      input('135', '3', '8'),
+    )) as SavedEntry;
 
     await logging.deleteEntry(saved.entry);
 
@@ -194,15 +213,19 @@ void main() {
     expect((await store.pendingRecords()).single.entry.deleted, isTrue);
   });
 
-  test('T-LOG-10 UC-02 step 2 history lists past workouts newest first',
-      () async {
-    for (final day in [3, 1, 2]) {
-      now = DateTime(2026, 11, day, 9);
-      await logging.recordEntry('back_squat', input('185', '3', '5'));
-    }
-    final dates = [for (final s in await logging.history()) s.sessionDate.day];
-    expect(dates, [3, 2, 1]);
-  });
+  test(
+    'T-LOG-10 UC-02 step 2 history lists past workouts newest first',
+    () async {
+      for (final day in [3, 1, 2]) {
+        now = DateTime(2026, 11, day, 9);
+        await logging.recordEntry('back_squat', input('185', '3', '5'));
+      }
+      final dates = [
+        for (final s in await logging.history()) s.sessionDate.day,
+      ];
+      expect(dates, [3, 2, 1]);
+    },
+  );
 
   test('T-LOG-11 UC-01 an exercise not in the catalog is refused', () async {
     await expectLater(

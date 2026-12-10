@@ -1,6 +1,6 @@
 # Rep Rank hosted regression — December 9, 2026
 
-**Source revision:** `dfcce848af6a88b7f01c89a1172a22aa92b0029e`. Its application code matches the original tested application at `1fa3336268ec856d50d225f7cee70255c52936c1`. This report supplements PR #42. The original formal P3 inventory remains 16 PASS, 2 PARTIAL, 0 FAIL, 1 NOT RUN.
+**Source revision:** `dfcce848af6a88b7f01c89a1172a22aa92b0029e`. Its application code matches the original tested application at `1fa3336268ec856d50d225f7cee70255c52936c1`. This report supplements PR #42. The inventory at the time of this hosted run recorded 16 PASS, 2 PARTIAL, 0 FAIL, 1 NOT RUN. The [revised inventory](final-testing.md) reflects a later local reconnect audit. Hosted H00-H13 statuses remain as recorded below.
 
 **Environment:** Windows clean checkout and Android debug source build using the team’s hosted Supabase configuration. APK bundle inspection confirmed the hosted endpoint and a publishable key type. The previous readiness rehearsal launched this revision and relaunched the installed app without rebuilding while zero local Rep Rank Supabase containers were running. No local backend was started for these hosted checks.
 

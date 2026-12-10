@@ -1,0 +1,7 @@
+source,workout_date,exercise,redacted_entry_ref,set_number,weight_lb,reps,pending
+SQLite,2026-12-10,bench_press,reference-entry,1,135.0,10,0
+SQLite,2026-12-10,bench_press,reference-entry,2,135.0,10,0
+SQLite,2026-12-10,bench_press,reference-entry,3,135.0,10,0
+Supabase,2026-12-10,bench_press,reference-entry,1,135.00,10,
+Supabase,2026-12-10,bench_press,reference-entry,2,135.00,10,
+Supabase,2026-12-10,bench_press,reference-entry,3,135.00,10,

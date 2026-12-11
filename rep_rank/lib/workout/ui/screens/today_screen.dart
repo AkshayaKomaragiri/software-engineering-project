@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../components/service_contracts.dart';
+import '../../components/sync/sync_record.dart' show dateOnly;
 import '../../domain/models.dart';
 import '../../../theme/rep_rank_theme.dart';
 import '../widgets/common.dart';
-import 'choose_exercise_screen.dart';
 import 'record_entry_screen.dart';
+import 'record_session_screen.dart';
 
 class TodayScreen extends StatefulWidget {
   const TodayScreen({super.key, required this.services});
@@ -15,7 +16,7 @@ class TodayScreen extends StatefulWidget {
 }
 
 class _TodayScreenState extends State<TodayScreen> {
-  late Future<(Session?, GoalProgress)> _data;
+  late Future<(List<Session>, GoalProgress)> _data;
 
   @override
   void initState() {
@@ -43,12 +44,17 @@ class _TodayScreenState extends State<TodayScreen> {
     super.dispose();
   }
 
-  Future<(Session?, GoalProgress)> _load() => widget.services.guard(
-    () => (
-      widget.services.logging.todaysWorkout(),
-      widget.services.goals.progress(),
-    ).wait,
+  Future<(List<Session>, GoalProgress)> _load() => widget.services.guard(
+    () => (_todaysSessions(), widget.services.goals.progress()).wait,
   );
+
+  Future<List<Session>> _todaysSessions() async {
+    final today = dateOnly(widget.services.now());
+    final history = await widget.services.logging.history();
+    return history
+        .where((session) => dateOnly(session.sessionDate) == today)
+        .toList();
+  }
 
   void _reload() {
     if (!mounted || !widget.services.isActive) return;
@@ -59,21 +65,16 @@ class _TodayScreenState extends State<TodayScreen> {
 
   Future<void> _record() async {
     if (!widget.services.isActive) return;
-    final exercise = await Navigator.push<Exercise>(
+    final session = await Navigator.push<Session>(
       context,
       MaterialPageRoute(
-        builder: (_) => ChooseExerciseScreen(services: widget.services),
+        builder: (_) => RecordSessionScreen(services: widget.services),
       ),
     );
-    if (exercise == null || !mounted || !widget.services.isActive) return;
-    await Navigator.push<void>(
-      context,
-      MaterialPageRoute(
-        builder: (_) =>
-            RecordEntryScreen(services: widget.services, exercise: exercise),
-      ),
-    );
-    if (mounted && widget.services.isActive) _reload();
+    if (!mounted || !widget.services.isActive || session == null) return;
+    _reload();
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Session saved')));
   }
 
   Future<void> _edit(ExerciseEntry entry) async {
@@ -98,62 +99,54 @@ class _TodayScreenState extends State<TodayScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => FutureContent<(Session?, GoalProgress)>(
-    services: widget.services,
-    future: _data,
-    onRetry: _reload,
-    builder: (data) {
-      final (session, progress) = data;
-      return ContentWidth(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Text(
-              dateLabel(widget.services.now()),
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SectionLabel('This week'),
-            _WeeklyGoalCard(progress: progress, onEdit: _goal),
-            const SectionLabel('Today’s workout'),
-            if (session == null || session.entries.isEmpty)
-              const Panel(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('No exercises recorded yet'),
-                    SizedBox(height: 8),
-                    Text(
-                      'Tap Record exercise, find the exercise by name, then enter the weight, sets and reps.',
+  Widget build(BuildContext context) =>
+      FutureContent<(List<Session>, GoalProgress)>(
+        services: widget.services,
+        future: _data,
+        onRetry: _reload,
+        builder: (data) {
+          final (sessions, progress) = data;
+          return ContentWidth(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Text(
+                  dateLabel(widget.services.now()),
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SectionLabel('This week'),
+                _WeeklyGoalCard(progress: progress, onEdit: _goal),
+                const SectionLabel('Today'),
+                if (sessions.isEmpty)
+                  const Panel(child: Text('No sessions recorded yet')),
+                for (final session in sessions) ...[
+                  Panel(
+                    padding: 0,
+                    child: Column(
+                      children: [
+                        for (final entry in session.entries)
+                          EntryTile(
+                            entry: entry,
+                            services: widget.services,
+                            onTap: () => _edit(entry),
+                          ),
+                      ],
                     ),
-                  ],
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                const SizedBox(height: 24),
+                FilledButton.icon(
+                  key: const Key('record-session'),
+                  onPressed: _record,
+                  icon: const Icon(Icons.add),
+                  label: const Text('Record session'),
                 ),
-              )
-            else
-              Panel(
-                padding: 0,
-                child: Column(
-                  children: [
-                    for (final entry in session.entries)
-                      EntryTile(
-                        entry: entry,
-                        services: widget.services,
-                        onTap: () => _edit(entry),
-                      ),
-                  ],
-                ),
-              ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              key: const Key('record-exercise'),
-              onPressed: _record,
-              icon: const Icon(Icons.add),
-              label: const Text('Record exercise'),
+              ],
             ),
-          ],
-        ),
+          );
+        },
       );
-    },
-  );
 }
 
 class _WeeklyGoalCard extends StatelessWidget {

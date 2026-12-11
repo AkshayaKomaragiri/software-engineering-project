@@ -3,6 +3,8 @@
 // What the Sync component moves between this device and the cloud: one
 // exercise entry together with the date of the session it belongs to.
 
+import 'package:flutter/foundation.dart';
+
 import '../../domain/models.dart';
 
 class SyncRecord {
@@ -35,9 +37,7 @@ bool _sameEntryIdentityAndMetadata(ExerciseEntry first, ExerciseEntry second) =>
     first.deleted == second.deleted;
 
 bool _sameEntryMeasurements(ExerciseEntry first, ExerciseEntry second) =>
-    first.weight == second.weight &&
-    first.sets == second.sets &&
-    first.reps == second.reps;
+    listEquals(first.setDetails, second.setDetails);
 
 /// ADR-02 last-write-wins rule for one record.
 ///

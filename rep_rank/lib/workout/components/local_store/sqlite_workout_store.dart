@@ -23,10 +23,14 @@ class SqliteWorkoutStore implements WorkoutStore {
   );
 
   @override
+  Future<void> saveSession(Session session) => _records.saveSession(session);
+
+  @override
   Future<List<Session>> workoutHistory() => _records.workoutHistory();
 
   @override
-  Future<Session?> workoutById(String sessionId) => _records.workoutById(sessionId);
+  Future<Session?> workoutById(String sessionId) =>
+      _records.workoutById(sessionId);
 
   @override
   Future<String?> readSetting(String key) => _records.readSetting(key);

@@ -31,9 +31,11 @@ Map<String, List<ProgressPoint>> dailyExerciseProgress(
 }
 
 double? _validEstimate(ExerciseEntry entry) {
-  if (!entry.weight.isFinite || entry.weight <= 0 || entry.reps <= 0) {
-    return null;
+  double? best;
+  for (final set in entry.setDetails) {
+    if (!set.weight.isFinite || set.weight <= 0 || set.reps <= 0) continue;
+    final estimate = estimateOneRepMax(set.weight, set.reps);
+    if (estimate.isFinite && (best == null || estimate > best)) best = estimate;
   }
-  final estimate = entry.estimatedOneRepMax;
-  return estimate.isFinite && estimate > 0 ? estimate : null;
+  return best;
 }

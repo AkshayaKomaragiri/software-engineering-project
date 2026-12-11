@@ -28,11 +28,21 @@ String dateLabel(DateTime date) {
   return '${months[date.month - 1]} ${date.day}, ${date.year}';
 }
 
-String entryLabel(ExerciseEntry entry) {
-  final weight = entry.weight == entry.weight.truncateToDouble()
-      ? entry.weight.toInt().toString()
-      : entry.weight.toString();
-  return '${entry.sets} × ${entry.reps} @ $weight lb';
+String workoutWeightLabel(double weight) => weight == weight.truncateToDouble()
+    ? weight.toInt().toString()
+    : weight.toString();
+
+String entryLabel(ExerciseEntry entry) => setsLabel(entry.setDetails);
+
+String setsLabel(List<WorkoutSet> sets) {
+  if (sets.isEmpty) return 'No sets';
+  if (sets.every((set) => set == sets.first)) {
+    final set = sets.first;
+    return '${sets.length} × ${set.reps} @ ${workoutWeightLabel(set.weight)} lb';
+  }
+  return sets
+      .map((set) => '${set.reps} @ ${workoutWeightLabel(set.weight)} lb')
+      .join(' · ');
 }
 
 String failureMessage(Object? error, String fallback) {

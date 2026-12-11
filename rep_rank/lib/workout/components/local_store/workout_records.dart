@@ -2,6 +2,16 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../domain/models.dart';
 
+List<WorkoutSet> decodeWorkoutSets(Iterable<Map<String, Object?>> rows) =>
+    List.unmodifiable(
+      rows.map(
+        (row) => (
+          weight: (row['weight'] as num).toDouble(),
+          reps: (row['repetitions'] as num).toInt(),
+        ),
+      ),
+    );
+
 abstract interface class WorkoutRecords {
   Future<void> save(Session session, ExerciseEntry entry);
   Future<List<Session>> workoutHistory();
@@ -27,32 +37,45 @@ class SqliteWorkoutRecords implements WorkoutRecords {
 
   void _validateEntry(ExerciseEntry entry) {
     if (!entry.deleted &&
-        (!entry.weight.isFinite ||
-            entry.weight <= 0 ||
-            entry.weight > 2000 ||
-            entry.sets < 1 ||
+        (entry.sets < 1 ||
             entry.sets > 50 ||
-            entry.reps < 1 ||
-            entry.reps > 100)) {
+            entry.setDetails.any(
+              (set) =>
+                  !set.weight.isFinite ||
+                  set.weight <= 0 ||
+                  set.weight > 2000 ||
+                  set.reps < 1 ||
+                  set.reps > 100,
+            ))) {
       throw ArgumentError('Invalid workout weight, sets, or reps');
     }
   }
 
   @override
-  Future<void> save(Session session, ExerciseEntry entry) async {
-    if (session.userId != userId ||
-        entry.userId != userId ||
-        session.id != entry.sessionId) {
-      throw StateError('Workout belongs to a different account or session');
+  Future<void> save(Session session, ExerciseEntry entry) =>
+      _saveEntries(session, [entry]);
+
+  Future<void> saveSession(Session session) =>
+      _saveEntries(session, session.entries);
+
+  Future<void> _saveEntries(
+    Session session,
+    List<ExerciseEntry> entries,
+  ) async {
+    if (session.userId != userId || entries.isEmpty) {
+      throw StateError('Expected a workout session for this account');
     }
-
-    _validateEntry(entry);
-
+    for (final entry in entries) {
+      if (entry.userId != userId || entry.sessionId != session.id) {
+        throw StateError('Exercise belongs to a different account or session');
+      }
+      _validateEntry(entry);
+    }
     await _db.transaction((txn) async {
       final sessionData = {
         'user_id': userId,
         'start_time': session.sessionDate.toIso8601String(),
-        'updated_at': entry.updatedAt.toUtc().toIso8601String(),
+        'updated_at': entries.last.updatedAt.toUtc().toIso8601String(),
       };
 
       final sessionCount = await txn.update(
@@ -69,48 +92,54 @@ class SqliteWorkoutRecords implements WorkoutRecords {
         });
       }
 
-      final entryData = {
-        'session_id': session.id,
-        'exercise_id': entry.exerciseId,
-        'created_at': entry.createdAt.toUtc().toIso8601String(),
-        'updated_at': entry.updatedAt.toUtc().toIso8601String(),
-        'deleted_at': entry.deleted
-            ? entry.updatedAt.toUtc().toIso8601String()
-            : null,
-        'is_pending': 1,
-      };
+      for (final entry in entries) {
+        await _saveEntry(txn, entry);
+      }
+    });
+  }
 
-      final entryCount = await txn.update(
-        'exercise_log',
-        entryData,
+  Future<void> _saveEntry(Transaction txn, ExerciseEntry entry) async {
+    final entryData = {
+      'session_id': entry.sessionId,
+      'exercise_id': entry.exerciseId,
+      'created_at': entry.createdAt.toUtc().toIso8601String(),
+      'updated_at': entry.updatedAt.toUtc().toIso8601String(),
+      'deleted_at': entry.deleted
+          ? entry.updatedAt.toUtc().toIso8601String()
+          : null,
+      'is_pending': 1,
+    };
+
+    final entryCount = await txn.update(
+      'exercise_log',
+      entryData,
+      where: 'exercise_log_id = ?',
+      whereArgs: [entry.id],
+    );
+
+    if (entryCount == 0) {
+      await txn.insert('exercise_log', {
+        'exercise_log_id': entry.id,
+        ...entryData,
+      });
+    }
+
+    if (!entry.deleted) {
+      await txn.delete(
+        'set_log',
         where: 'exercise_log_id = ?',
         whereArgs: [entry.id],
       );
 
-      if (entryCount == 0) {
-        await txn.insert('exercise_log', {
+      for (final (i, set) in entry.setDetails.indexed) {
+        await txn.insert('set_log', {
+          'set_log_id': '${entry.id}_set_$i',
           'exercise_log_id': entry.id,
-          ...entryData,
+          'weight': set.weight,
+          'repetitions': set.reps,
         });
       }
-
-      if (!entry.deleted) {
-        await txn.delete(
-          'set_log',
-          where: 'exercise_log_id = ?',
-          whereArgs: [entry.id],
-        );
-
-        for (var i = 0; i < entry.sets; i++) {
-          await txn.insert('set_log', {
-            'set_log_id': '${entry.id}_set_$i',
-            'exercise_log_id': entry.id,
-            'weight': entry.weight,
-            'repetitions': entry.reps,
-          });
-        }
-      }
-    });
+    }
   }
 
   Future<ExerciseEntry> _decodeEntry(Map<String, Object?> row) async {
@@ -118,7 +147,7 @@ class SqliteWorkoutRecords implements WorkoutRecords {
       'set_log',
       where: 'exercise_log_id = ? AND deleted_at IS NULL',
       whereArgs: [row['exercise_log_id']],
-      orderBy: 'set_log_id ASC',
+      orderBy: 'rowid ASC',
     );
 
     return ExerciseEntry(
@@ -126,9 +155,7 @@ class SqliteWorkoutRecords implements WorkoutRecords {
       userId: userId,
       sessionId: row['session_id'] as String,
       exerciseId: row['exercise_id'] as String,
-      weight: sets.isEmpty ? 0 : (sets.first['weight'] as num).toDouble(),
-      sets: sets.length,
-      reps: sets.isEmpty ? 0 : (sets.first['repetitions'] as num).toInt(),
+      setDetails: decodeWorkoutSets(sets),
       createdAt: DateTime.parse(row['created_at'] as String),
       updatedAt: DateTime.parse(row['updated_at'] as String),
       deleted: row['deleted_at'] != null,
@@ -174,6 +201,12 @@ class SqliteWorkoutRecords implements WorkoutRecords {
       final session = await _decodeSession(row);
       if (session.entries.isNotEmpty) history.add(session);
     }
+    history.sort((a, b) {
+      final byDate = b.sessionDate.compareTo(a.sessionDate);
+      return byDate == 0
+          ? b.entries.last.createdAt.compareTo(a.entries.last.createdAt)
+          : byDate;
+    });
     return history;
   }
 

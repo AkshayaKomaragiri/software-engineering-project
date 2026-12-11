@@ -59,6 +59,49 @@ class RepRankWorkoutLoggingService extends WorkoutLoggingService {
     return latestPerformance(history, exerciseId);
   }
 
+  @override
+  Future<Session> recordSession(List<SessionExercise> exercises) async {
+    if (exercises.isEmpty) {
+      throw const ServiceFailure('Add at least one exercise.');
+    }
+    if (exercises.any((item) => _catalog.byId(item.exercise.id) == null)) {
+      throw const ServiceFailure(unknownExercise);
+    }
+    final now = _clock();
+    final sessionId = _newId();
+    final entries = [
+      for (final (index, item) in exercises.indexed)
+        _sessionEntry(
+          item,
+          sessionId,
+          now.toUtc().add(Duration(microseconds: index)),
+        ),
+    ];
+    final session = Session(
+      id: sessionId,
+      userId: userId,
+      sessionDate: dateOnly(now),
+      entries: entries,
+    );
+    await _records.saveSession(session);
+    notifyListeners();
+    return session;
+  }
+
+  ExerciseEntry _sessionEntry(
+    SessionExercise item,
+    String sessionId,
+    DateTime timestamp,
+  ) => ExerciseEntry(
+    id: _newId(),
+    userId: userId,
+    sessionId: sessionId,
+    exerciseId: item.exercise.id,
+    setDetails: List.unmodifiable(item.sets),
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  );
+
   /// UC-01 steps 7–8: validate, add to today's session (starting it if
   /// none exists) and store. A3 returns the bad fields; A4 a storage error.
   @override
@@ -69,7 +112,7 @@ class RepRankWorkoutLoggingService extends WorkoutLoggingService {
     if (_catalog.byId(exerciseId) == null) {
       throw const ServiceFailure(unknownExercise);
     }
-    final check = checkEntry(input);
+    final check = checkSets(input);
     final values = check.values;
     if (values == null) return InvalidEntry(check.errors);
     try {
@@ -81,9 +124,7 @@ class RepRankWorkoutLoggingService extends WorkoutLoggingService {
         userId: userId,
         sessionId: session?.id ?? _newId(),
         exerciseId: exerciseId,
-        weight: values.weight,
-        sets: values.sets,
-        reps: values.reps,
+        setDetails: values,
         createdAt: now,
         updatedAt: now,
       );
@@ -102,16 +143,14 @@ class RepRankWorkoutLoggingService extends WorkoutLoggingService {
     ExerciseEntry entry,
     EntryInput input,
   ) async {
-    final check = checkEntry(input);
+    final check = checkSets(input);
     final values = check.values;
     if (values == null) return InvalidEntry(check.errors);
     try {
       final sessionDate = await _sessionDateOf(entry);
       if (sessionDate == null) return const StorageFailed(entryGone);
       final updated = entry.copyWith(
-        weight: values.weight,
-        sets: values.sets,
-        reps: values.reps,
+        setDetails: values,
         updatedAt: _nextStamp(entry.updatedAt),
       );
       await _records.save(SyncRecord(entry: updated, sessionDate: sessionDate));
@@ -146,8 +185,7 @@ class RepRankWorkoutLoggingService extends WorkoutLoggingService {
 
   /// UC-02 step 4: one workout with its live entries.
   @override
-  Future<Session?> workout(String sessionId) =>
-      _records.workoutById(sessionId);
+  Future<Session?> workout(String sessionId) => _records.workoutById(sessionId);
 
   Future<DateTime?> _sessionDateOf(ExerciseEntry entry) async {
     final session = await _records.workoutById(entry.sessionId);

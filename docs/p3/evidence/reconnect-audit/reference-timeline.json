@@ -1,0 +1,148 @@
+[
+  {
+    "seconds": 4.5,
+    "action": "Start on Today",
+    "observed": [
+      "Today",
+      "2 of 3 sessions completed / Monday to Sunday",
+      "No exercises recorded yet / Tap Record exercise, find the exercise by name, then enter the weight, sets and reps."
+    ]
+  },
+  {
+    "seconds": 13.3,
+    "action": "Search",
+    "observed": [
+      "Choose an exercise",
+      "Bench",
+      "Bench Press / Chest · Barbell"
+    ]
+  },
+  {
+    "seconds": 20.0,
+    "action": "Previous performance",
+    "observed": [
+      "Bench Press",
+      "LAST TIME / Dec 8, 2026 / 3 × 10 @ 135 lb",
+      "LAST TIME / Dec 8, 2026 / 3 × 10 @ 135 lb"
+    ]
+  },
+  {
+    "seconds": 26.2,
+    "action": "Disable Wi-Fi and mobile data and independently check network",
+    "observed": "Active default network: none"
+  },
+  {
+    "seconds": 39.8,
+    "action": "Fill entry and show estimated 1RM",
+    "observed": [
+      "Estimated 1RM: 180 lb / An estimate from your logged lifts, not a fitness assessment."
+    ]
+  },
+  {
+    "seconds": 41.9,
+    "action": "Verify current form values",
+    "observed": "135 lb, 3 sets, 10 reps"
+  },
+  {
+    "seconds": 49.1,
+    "action": "Tap Save entry",
+    "observed": "Offline before save: Active default network: none"
+  },
+  {
+    "seconds": 52.0,
+    "action": "Show save confirmation",
+    "observed": [
+      "Entry saved / Same weight as last time at 10 reps / Bench Press / 3 × 10 @ 135 lb / Saved on this device. Cloud availability is shown in Account.",
+      "Entry saved / Same weight as last time at 10 reps / Bench Press / 3 × 10 @ 135 lb / Saved on this device. Cloud availability is shown in Account.",
+      "Entry saved / Same weight as last time at 10 reps / Bench Press / 3 × 10 @ 135 lb / Saved on this device. Cloud availability is shown in Account."
+    ]
+  },
+  {
+    "seconds": 58.0,
+    "action": "Show saved workout and goal",
+    "observed": [
+      "Today",
+      "3 of 3 sessions completed / Weekly goal reached",
+      "Bench Press / 3 × 10 @ 135 lb",
+      "Bench Press / 3 × 10 @ 135 lb"
+    ]
+  },
+  {
+    "seconds": 64.1,
+    "action": "Force-stop via ADB and relaunch",
+    "observed": "Active default network: none"
+  },
+  {
+    "seconds": 70.0,
+    "action": "Relaunch completed",
+    "observed": "Status: ok"
+  },
+  {
+    "seconds": 79.3,
+    "action": "Open History after offline restart",
+    "observed": [
+      "History",
+      "Dec 10, 2026 / 1 exercise entry",
+      "Dec 8, 2026 / 1 exercise entry"
+    ]
+  },
+  {
+    "seconds": 93.1,
+    "action": "Verify Dec 10 workout detail",
+    "observed": [
+      "Workout detail",
+      "Dec 10, 2026",
+      "Bench Press / 3 × 10 @ 135 lb",
+      "Bench Press / 3 × 10 @ 135 lb"
+    ]
+  },
+  {
+    "seconds": 105.3,
+    "action": "Open Progress and read Dec 10 estimate",
+    "observed": [
+      "Progress",
+      "Estimated 1RM (lb) / 200 / 150 / 100 / 50 / 0 / Dec 6, 2026 / Dec 10, 2026",
+      "Dec 10, 2026 / 180 lb"
+    ]
+  },
+  {
+    "seconds": 116.0,
+    "action": "Restore both radios",
+    "observed": "Active default network: 113"
+  },
+  {
+    "seconds": 132.1,
+    "action": "Server check before manual retry",
+    "observed": "No live Dec 10 Bench Press row"
+  },
+  {
+    "seconds": 134.9,
+    "action": "Visible status after reconnect",
+    "observed": [
+      "Sync failed / 1 changes pending"
+    ]
+  },
+  {
+    "seconds": 147.7,
+    "action": "Tap Sync now",
+    "observed": "Manual retry requested"
+  },
+  {
+    "seconds": 152.8,
+    "action": "Read Account sync result",
+    "observed": [
+      "Up to date / 0 changes pending / Last synced Dec 10, 2026",
+      "Up to date / 0 changes pending / Last synced Dec 10, 2026"
+    ]
+  },
+  {
+    "seconds": 158.2,
+    "action": "Independent server verification after sync",
+    "observed": "2026-12-10|reference-entry|3|135.00|135.00|10|10"
+  },
+  {
+    "seconds": 166.6,
+    "action": "Return to Today",
+    "observed": "Rehearsal entry retained for inspection"
+  }
+]

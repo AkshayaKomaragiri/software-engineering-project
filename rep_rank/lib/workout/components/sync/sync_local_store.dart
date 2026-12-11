@@ -1,8 +1,8 @@
 // Author: Anshika
 //
 // What Sync needs from the Local Store (P2 6.3, "Workout Records").
-// Shreya's SQLite store implements this interface. Until it is merged, the
-// in-memory version below stands in for it, and the unit tests use it too.
+// The SQLite store implements this interface; the in-memory implementation
+// below remains useful as a lightweight stand-in for other consumers.
 
 import '../../domain/models.dart';
 import 'sync_record.dart';
@@ -14,13 +14,14 @@ abstract interface class SyncLocalStore {
   /// The stored copy of an entry, deleted entries included, or null.
   Future<ExerciseEntry?> entryById(String entryId);
 
-  /// Stores a copy that came from the cloud. It is already synced, so it is
-  /// not pending. Creates the entry's session if this device lacks it.
-  Future<void> applyRemote(SyncRecord record);
+  /// Stores a copy that came from the cloud if it is still newer locally.
+  /// Returns whether it was applied. Creates the session if this device lacks
+  /// it; an applied copy is not pending.
+  Future<bool> applyRemote(SyncRecord record);
 
-  /// Clears the pending flag, but only if the entry was not changed again
-  /// after the version that was uploaded ([uploadedUpdatedAt]).
-  Future<void> markSynced(String entryId, DateTime uploadedUpdatedAt);
+  /// Clears the pending flag only if the stored entry still matches the
+  /// version that was uploaded.
+  Future<void> markSynced(SyncRecord uploadedRecord);
 }
 
 /// Keeps records in memory. Used by tests, and as a stand-in until the
@@ -39,23 +40,30 @@ class InMemorySyncLocalStore implements SyncLocalStore {
   List<SyncRecord> get all => List.unmodifiable(_records.values);
 
   @override
-  Future<List<SyncRecord>> pendingRecords() async =>
-      [for (final id in _pending) _records[id]!];
+  Future<List<SyncRecord>> pendingRecords() async => [
+    for (final id in _pending) _records[id]!,
+  ];
 
   @override
   Future<ExerciseEntry?> entryById(String entryId) async =>
       _records[entryId]?.entry;
 
   @override
-  Future<void> applyRemote(SyncRecord record) async {
+  Future<bool> applyRemote(SyncRecord record) async {
+    final stored = _records[record.id];
+    if (stored != null && !record.updatedAt.isAfter(stored.updatedAt)) {
+      return false;
+    }
     _records[record.id] = record;
     _pending.remove(record.id);
+    return true;
   }
 
   @override
-  Future<void> markSynced(String entryId, DateTime uploadedUpdatedAt) async {
-    if (_records[entryId]?.updatedAt == uploadedUpdatedAt) {
-      _pending.remove(entryId);
+  Future<void> markSynced(SyncRecord uploadedRecord) async {
+    final current = _records[uploadedRecord.id];
+    if (current != null && sameSyncRecordSnapshot(current, uploadedRecord)) {
+      _pending.remove(uploadedRecord.id);
     }
   }
 }

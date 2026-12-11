@@ -1,0 +1,7 @@
+00:00 +0: loading test/sync/sync_service_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: T-SYNC-03 ADR-02 workouts added on different devices are all kept
+00:00 +1: T-SYNC-04 ADR-02 R6 when both devices edit the same entry, the later edit is kept everywhere
+00:00 +2: T-SYNC-05 R2 S-01 UC-05 A5 a save made offline is kept, the failure is reported, and the save uploads on the next sync
+00:00 +3: (tearDownAll)
+00:00 +3: All tests passed!

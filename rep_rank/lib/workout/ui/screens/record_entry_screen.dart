@@ -229,7 +229,7 @@ class _RecordEntryScreenState extends State<RecordEntryScreen> {
       return null;
     }
     if (reps == null || reps < 1 || reps > 100) return null;
-    return weight * (1 + reps / 30);
+    return estimateOneRepMax(weight, reps);
   }
 
   Widget _field({

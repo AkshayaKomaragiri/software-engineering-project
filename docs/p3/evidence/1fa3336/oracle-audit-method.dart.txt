@@ -1,0 +1,24 @@
+import 'dart:io';
+import 'dart:convert';
+import 'package:analyzer/dart/analysis/utilities.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+class Scan extends RecursiveAstVisitor<void>{
+ final calls=<MethodInvocation>[];
+ @override void visitMethodInvocation(MethodInvocation n){calls.add(n);super.visitMethodInvocation(n);}
+}
+void main(){
+ final list=<Map<String,Object>>[];
+ for(final f in Directory('test').listSync(recursive:true).whereType<File>().where((x)=>x.path.endsWith('_test.dart'))){
+  final unit=parseString(content:f.readAsStringSync(),throwIfDiagnostics:false);
+  final s=Scan();unit.unit.accept(s);
+  for(final t in s.calls.where((n)=>{'test','testWidgets'}.contains(n.methodName.name))){
+   final a=t.argumentList.arguments;
+   if(a.length<2||a[1] is! FunctionExpression)continue;
+   final body=a[1] as FunctionExpression;
+   final v=Scan();body.body.accept(v);
+   list.add({'file':f.path,'line':unit.lineInfo.getLocation(t.offset).lineNumber,'title':a[0].toSource(),'oracles':[for(final x in v.calls.where((c)=>{'expect','expectLater','expectSync','verify','verifyNever','fail'}.contains(c.methodName.name))) x.toSource()], 'calls':[for(final c in v.calls)c.methodName.name]});
+  }
+ }
+ print(const JsonEncoder.withIndent('  ').convert(list));
+}

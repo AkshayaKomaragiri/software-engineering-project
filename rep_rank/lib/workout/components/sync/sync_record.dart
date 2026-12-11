@@ -17,6 +17,28 @@ class SyncRecord {
   DateTime get updatedAt => entry.updatedAt;
 }
 
+bool sameSyncRecordSnapshot(SyncRecord first, SyncRecord second) {
+  final a = first.entry;
+  final b = second.entry;
+  return first.sessionDate == second.sessionDate &&
+      _sameEntryIdentityAndMetadata(a, b) &&
+      _sameEntryMeasurements(a, b);
+}
+
+bool _sameEntryIdentityAndMetadata(ExerciseEntry first, ExerciseEntry second) =>
+    first.id == second.id &&
+    first.userId == second.userId &&
+    first.sessionId == second.sessionId &&
+    first.exerciseId == second.exerciseId &&
+    first.createdAt == second.createdAt &&
+    first.updatedAt == second.updatedAt &&
+    first.deleted == second.deleted;
+
+bool _sameEntryMeasurements(ExerciseEntry first, ExerciseEntry second) =>
+    first.weight == second.weight &&
+    first.sets == second.sets &&
+    first.reps == second.reps;
+
 /// ADR-02 last-write-wins rule for one record.
 ///
 /// The cloud copy replaces the local copy only when it was changed later.
@@ -25,8 +47,7 @@ class SyncRecord {
 bool remoteWins({
   required DateTime? localUpdatedAt,
   required DateTime remoteUpdatedAt,
-}) =>
-    localUpdatedAt == null || remoteUpdatedAt.isAfter(localUpdatedAt);
+}) => localUpdatedAt == null || remoteUpdatedAt.isAfter(localUpdatedAt);
 
 /// Midnight in local time for [value], so session dates compare by day.
 DateTime dateOnly(DateTime value) {

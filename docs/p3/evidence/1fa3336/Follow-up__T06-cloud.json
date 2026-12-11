@@ -1,0 +1,24 @@
+{
+  "owner_rows": [
+    {
+      "date": "2026-12-08T06:00:00+00:00",
+      "deleted": false,
+      "active_sets": [
+        [
+          100.0,
+          5
+        ],
+        [
+          100.0,
+          5
+        ],
+        [
+          100.0,
+          5
+        ]
+      ]
+    }
+  ],
+  "other_account_rows": [],
+  "record_id": "3a3278e1-5aad-4552-9ce1-4413b80251fd"
+}

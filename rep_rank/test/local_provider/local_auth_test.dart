@@ -6,6 +6,15 @@ import 'package:http/http.dart' as http;
 import 'package:rep_rank/components/auth/auth_gateway.dart';
 import 'package:rep_rank/components/auth/supabase_auth_gateway.dart';
 import 'package:rep_rank/components/auth/supabase_config.dart';
+import 'package:rep_rank/components/auth/account_scope.dart';
+import 'package:rep_rank/workout/components/service_contracts.dart';
+import 'package:rep_rank/workout/components/local_store/account_scope_storage.dart';
+import 'package:rep_rank/workout/components/sync/supabase_cloud_workout_records.dart';
+import 'package:rep_rank/workout/domain/models.dart';
+import 'package:rep_rank/workout/workout_services.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart'
+    show databaseFactoryFfi, sqfliteFfiInit;
 import 'package:supabase_flutter/supabase_flutter.dart' as sdk;
 
 const password = 'Local-test-only-123!';
@@ -147,6 +156,8 @@ void main() {
         isEmpty,
       );
 
+      await _verifyWorkoutSync(first, restoredGateway, clientB, restoredClient);
+
       final expires = DateTime.fromMillisecondsSinceEpoch(
         savedSession.expiresAt! * 1000,
       );
@@ -165,6 +176,87 @@ void main() {
     },
     timeout: const Timeout(Duration(minutes: 3)),
   );
+}
+
+Future<void> _verifyWorkoutSync(
+  Account account,
+  AuthGateway gateway,
+  sdk.SupabaseClient otherAccount,
+  sdk.SupabaseClient owner,
+) async {
+  sqfliteFfiInit();
+  databaseFactory = databaseFactoryFfi;
+  final phone = await Directory.systemTemp.createTemp('rep-rank-p3-phone');
+  final tablet = await Directory.systemTemp.createTemp('rep-rank-p3-tablet');
+  final scopes = <AccountScope>[];
+
+  final cloud = SupabaseCloudWorkoutRecords(owner, userId: account.id);
+  Future<WorkoutUiServices> open(Directory directory, {bool online = true}) {
+    final scope = AccountScope(account);
+    scopes.add(scope);
+    return buildWorkoutServices(
+      scope,
+      gateway,
+      openStore: (scope) async => (await openScopedLocalStores(
+        scope,
+        directoryPath: directory.path,
+      )).store,
+      cloud: online ? (_) => cloud : null,
+    );
+  }
+
+  try {
+    final offline = await open(phone, online: false);
+    final saved = await offline.logging.recordEntry(
+      'bench_press',
+      const EntryInput(weight: '135', sets: '3', reps: '10'),
+    ) as SavedEntry;
+    await offline.scope.close();
+
+    final reopened = await open(phone);
+    expect(
+      (await reopened.logging.history()).single.entries.single.weight,
+      135,
+    );
+    await reopened.sync.syncNow();
+    expect(reopened.sync.status.pending, 0);
+
+    final secondDevice = await open(tablet);
+    await secondDevice.sync.syncNow();
+    final received =
+        (await secondDevice.logging.history()).single.entries.single;
+    expect(received.id, saved.entry.id);
+    expect((received.weight, received.sets, received.reps), (135, 3, 10));
+    expect(
+      await otherAccount
+          .from('exercise_log')
+          .select()
+          .eq('exercise_log_id', received.id),
+      isEmpty,
+    );
+
+    final edit = await secondDevice.logging.updateEntry(
+      received,
+      const EntryInput(weight: '145', sets: '2', reps: '8'),
+    ) as SavedEntry;
+    await secondDevice.sync.syncNow();
+    await reopened.sync.syncNow();
+    expect(
+      (await reopened.logging.history()).single.entries.single.weight,
+      145,
+    );
+
+    await secondDevice.logging.deleteEntry(edit.entry);
+    await secondDevice.sync.syncNow();
+    await reopened.sync.syncNow();
+    expect(await reopened.logging.history(), isEmpty);
+  } finally {
+    for (final scope in scopes.reversed) {
+      await scope.close();
+    }
+    await phone.delete(recursive: true);
+    await tablet.delete(recursive: true);
+  }
 }
 
 Matcher _problem(AuthProblem value) => isA<AuthFailure>().having(

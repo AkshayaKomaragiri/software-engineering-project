@@ -1,0 +1,44 @@
+[
+  {
+    "target_mbps": null,
+    "bytes_received": 100663296,
+    "guest_seconds": 26.79,
+    "guest_mbps": 30.06,
+    "sender_seconds": 26.662
+  },
+  {
+    "target_mbps": null,
+    "bytes_received": 100663296,
+    "guest_seconds": 25.11,
+    "guest_mbps": 32.07,
+    "sender_seconds": 24.9468
+  },
+  {
+    "target_mbps": null,
+    "bytes_received": 100663296,
+    "guest_seconds": 25.35,
+    "guest_mbps": 31.77,
+    "sender_seconds": 25.0782
+  },
+  {
+    "target_mbps": 310,
+    "bytes_received": 100663296,
+    "guest_seconds": 33.54,
+    "guest_mbps": 24.01,
+    "sender_seconds": 33.4008
+  },
+  {
+    "target_mbps": 310,
+    "bytes_received": 100663296,
+    "guest_seconds": 37.86,
+    "guest_mbps": 21.27,
+    "sender_seconds": 37.7099
+  },
+  {
+    "target_mbps": 310,
+    "bytes_received": 100663296,
+    "guest_seconds": 32.16,
+    "guest_mbps": 25.04,
+    "sender_seconds": 32.0048
+  }
+]

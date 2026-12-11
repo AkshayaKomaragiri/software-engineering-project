@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="780" viewBox="0 0 1600 780" role="img" aria-labelledby="title description">
+  <title id="title">Rep Rank conceptual domain model</title>
+  <desc id="description">Account Context represents one signed-in User, who may have many account contexts across devices. One User owns one Workout History. A Workout History contains zero or more Sessions, and a completed Session contains one or more Exercise Entries. Each Exercise Entry refers to one Exercise, and one Exercise Catalog contains zero or more Exercises. Every association has multiplicities at both ends.</desc>
+  <defs>
+    <style>
+      text { font-family: Arial, sans-serif; fill: #20262d; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 21px; fill: #505b66; }
+      .class-title { font-size: 25px; font-weight: 700; }
+      .attribute { font-size: 23px; }
+      .association { font-size: 19px; fill: #505b66; }
+      .multiplicity { font-size: 22px; font-weight: 700; }
+      .caption { font-size: 22px; fill: #414b55; }
+      .class-box { fill: #fff; stroke: #545f6a; stroke-width: 2; }
+      .header { fill: #f1f3f5; }
+      .divider, .link { fill: none; stroke: #545f6a; stroke-width: 2; }
+    </style>
+  </defs>
+  <rect width="1600" height="780" fill="#fff"/>
+  <text class="title" x="40" y="44">Rep Rank domain model</text>
+  <text class="subtitle" x="40" y="77">Conceptual classes, attributes and associations</text>
+
+  <g id="account-context">
+    <rect class="class-box" x="40" y="115" width="300" height="195"/>
+    <rect class="header" x="41" y="116" width="298" height="55"/>
+    <path class="divider" d="M40 172H340"/>
+    <text class="class-title" x="190" y="151" text-anchor="middle">Account Context</text>
+    <text class="attribute" x="60" y="210">sign-in status</text>
+  </g>
+
+  <g id="user">
+    <rect class="class-box" x="440" y="115" width="300" height="195"/>
+    <rect class="header" x="441" y="116" width="298" height="55"/>
+    <path class="divider" d="M440 172H740"/>
+    <text class="class-title" x="590" y="151" text-anchor="middle">User</text>
+    <text class="attribute" x="460" y="210">name</text>
+    <text class="attribute" x="460" y="245">email</text>
+    <text class="attribute" x="460" y="280">weekly goal [optional]</text>
+  </g>
+
+  <g id="workout-history">
+    <rect class="class-box" x="840" y="115" width="300" height="195"/>
+    <rect class="header" x="841" y="116" width="298" height="55"/>
+    <path class="divider" d="M840 172H1140"/>
+    <text class="class-title" x="990" y="151" text-anchor="middle">Workout History</text>
+  </g>
+
+  <g id="session">
+    <rect class="class-box" x="1240" y="115" width="300" height="195"/>
+    <rect class="header" x="1241" y="116" width="298" height="55"/>
+    <path class="divider" d="M1240 172H1540"/>
+    <text class="class-title" x="1390" y="151" text-anchor="middle">Session</text>
+    <text class="attribute" x="1260" y="210">session date</text>
+  </g>
+
+  <g id="exercise-catalog">
+    <rect class="class-box" x="440" y="455" width="300" height="235"/>
+    <rect class="header" x="441" y="456" width="298" height="55"/>
+    <path class="divider" d="M440 512H740"/>
+    <text class="class-title" x="590" y="491" text-anchor="middle">Exercise Catalog</text>
+  </g>
+
+  <g id="exercise">
+    <rect class="class-box" x="840" y="455" width="300" height="235"/>
+    <rect class="header" x="841" y="456" width="298" height="55"/>
+    <path class="divider" d="M840 512H1140"/>
+    <text class="class-title" x="990" y="491" text-anchor="middle">Exercise</text>
+    <text class="attribute" x="860" y="550">name</text>
+    <text class="attribute" x="860" y="585">category</text>
+    <text class="attribute" x="860" y="620">equipment</text>
+    <text class="attribute" x="860" y="655">aliases</text>
+  </g>
+
+  <g id="exercise-entry">
+    <rect class="class-box" x="1240" y="455" width="300" height="235"/>
+    <rect class="header" x="1241" y="456" width="298" height="55"/>
+    <path class="divider" d="M1240 512H1540"/>
+    <text class="class-title" x="1390" y="491" text-anchor="middle">Exercise Entry</text>
+    <text class="attribute" x="1260" y="550">weight</text>
+    <text class="attribute" x="1260" y="585">number of sets</text>
+    <text class="attribute" x="1260" y="620">repetitions</text>
+    <text class="attribute" x="1260" y="655">/estimated 1RM</text>
+  </g>
+
+  <g id="context-user-association">
+    <path class="link" d="M340 225H440"/>
+    <text class="association" x="390" y="203" text-anchor="middle">represents</text>
+    <text class="multiplicity" x="350" y="253">0..*</text>
+    <text class="multiplicity" x="429" y="253" text-anchor="end">1</text>
+  </g>
+
+  <g id="user-history-association">
+    <path class="link" d="M740 225H840"/>
+    <text class="association" x="790" y="203" text-anchor="middle">owns</text>
+    <text class="multiplicity" x="750" y="253">1</text>
+    <text class="multiplicity" x="829" y="253" text-anchor="end">1</text>
+  </g>
+
+  <g id="history-session-association">
+    <path class="link" d="M1140 225H1240"/>
+    <text class="association" x="1190" y="203" text-anchor="middle">contains</text>
+    <text class="multiplicity" x="1150" y="253">1</text>
+    <text class="multiplicity" x="1229" y="253" text-anchor="end">0..*</text>
+  </g>
+
+  <g id="session-entry-association">
+    <path class="link" d="M1390 310V455"/>
+    <text class="multiplicity" x="1407" y="339">1</text>
+    <text class="association" x="1410" y="386">contains</text>
+    <text class="multiplicity" x="1407" y="441">1..*</text>
+    <text class="subtitle" x="1369" y="387" text-anchor="end">completed session</text>
+  </g>
+
+  <g id="catalog-exercise-association">
+    <path class="link" d="M740 565H840"/>
+    <text class="association" x="790" y="543" text-anchor="middle">contains</text>
+    <text class="multiplicity" x="750" y="593">1</text>
+    <text class="multiplicity" x="829" y="593" text-anchor="end">0..*</text>
+  </g>
+
+  <g id="entry-exercise-association">
+    <path class="link" d="M1140 565H1240"/>
+    <text class="association" x="1190" y="543" text-anchor="middle">refers to</text>
+    <text class="multiplicity" x="1150" y="593">1</text>
+    <text class="multiplicity" x="1229" y="593" text-anchor="end">0..*</text>
+  </g>
+
+  <text class="caption" x="40" y="361">One signed-in User per Account Context.</text>
+  <text class="caption" x="40" y="392">Multiple contexts support multiple devices.</text>
+  <text class="caption" x="40" y="423">Credentials belong to the external provider.</text>
+  <text class="caption" x="40" y="733">Conceptual model. Exercise Catalog, Workout History and Account Context correspond to ExerciseCatalog lookup,</text>
+  <text class="caption" x="40" y="764">logging.history sessions and currentAccount in the app. / marks a derived value.</text>
+</svg>

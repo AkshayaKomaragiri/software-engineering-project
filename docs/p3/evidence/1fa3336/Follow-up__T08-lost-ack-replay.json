@@ -1,0 +1,54 @@
+{
+  "client_read_first_response": false,
+  "committed_before_replay": {
+    "session": [
+      {
+        "session_id": "972bf478-05ea-4316-9db8-f487b97c7fe4"
+      }
+    ],
+    "entries": [
+      {
+        "exercise_log_id": "3fb1d0b9-50bc-454b-a9c2-f3bfcec5ff63",
+        "session_id": "972bf478-05ea-4316-9db8-f487b97c7fe4",
+        "set_log": [
+          {
+            "weight": 100.0,
+            "set_log_id": "c9231206-16d3-4fab-b296-6d4f9b9dde10",
+            "repetitions": 5
+          },
+          {
+            "weight": 100.0,
+            "set_log_id": "f87a1c51-57c3-4063-a59c-7262b3b01b70",
+            "repetitions": 5
+          }
+        ]
+      }
+    ]
+  },
+  "replay_rpc_result": false,
+  "after_replay": {
+    "session": [
+      {
+        "session_id": "972bf478-05ea-4316-9db8-f487b97c7fe4"
+      }
+    ],
+    "entries": [
+      {
+        "exercise_log_id": "3fb1d0b9-50bc-454b-a9c2-f3bfcec5ff63",
+        "session_id": "972bf478-05ea-4316-9db8-f487b97c7fe4",
+        "set_log": [
+          {
+            "weight": 100.0,
+            "set_log_id": "c9231206-16d3-4fab-b296-6d4f9b9dde10",
+            "repetitions": 5
+          },
+          {
+            "weight": 100.0,
+            "set_log_id": "f87a1c51-57c3-4063-a59c-7262b3b01b70",
+            "repetitions": 5
+          }
+        ]
+      }
+    ]
+  }
+}

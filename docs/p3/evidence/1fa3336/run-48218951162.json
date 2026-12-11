@@ -1,0 +1,109 @@
+{
+  "conclusion": "success",
+  "event": "workflow_dispatch",
+  "headBranch": "p3/release-candidate",
+  "headSha": "1fa3336268ec856d50d225f7cee70255c52936c1",
+  "jobs": [
+    {
+      "completedAt": "2026-12-09T03:13:19Z",
+      "conclusion": "success",
+      "databaseId": 148013881906,
+      "name": "check",
+      "startedAt": "2026-12-09T03:11:20Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-09T03:11:24Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-09T03:11:21Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-09T03:11:30Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "startedAt": "2026-12-09T03:11:24Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-09T03:12:00Z",
+          "conclusion": "success",
+          "name": "Run subosito/flutter-action@v2",
+          "number": 3,
+          "startedAt": "2026-12-09T03:11:30Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-09T03:12:05Z",
+          "conclusion": "success",
+          "name": "Install packages",
+          "number": 4,
+          "startedAt": "2026-12-09T03:12:00Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-09T03:12:16Z",
+          "conclusion": "success",
+          "name": "Static analysis",
+          "number": 5,
+          "startedAt": "2026-12-09T03:12:05Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-09T03:12:50Z",
+          "conclusion": "success",
+          "name": "Tests with coverage",
+          "number": 6,
+          "startedAt": "2026-12-09T03:12:16Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-09T03:12:56Z",
+          "conclusion": "success",
+          "name": "Cyclomatic complexity at most 10 (QR-03)",
+          "number": 7,
+          "startedAt": "2026-12-09T03:12:50Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-09T03:12:58Z",
+          "conclusion": "success",
+          "name": "Keep the coverage report",
+          "number": 8,
+          "startedAt": "2026-12-09T03:12:56Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-09T03:13:17Z",
+          "conclusion": "success",
+          "name": "Post Run subosito/flutter-action@v2",
+          "number": 15,
+          "startedAt": "2026-12-09T03:12:58Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-09T03:13:17Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 16,
+          "startedAt": "2026-12-09T03:13:17Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-09T03:13:17Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 17,
+          "startedAt": "2026-12-09T03:13:17Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/AkshayaKomaragiri/software-engineering-project/actions/runs/48218951162/job/148013881906"
+    }
+  ],
+  "status": "completed",
+  "url": "https://github.com/AkshayaKomaragiri/software-engineering-project/actions/runs/48218951162"
+}

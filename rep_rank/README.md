@@ -1,0 +1,59 @@
+# Rep Rank
+
+The production Flutter app is in this directory. Its authentication and Account
+screens use the Auth Gateway. The workout UI and 80-exercise catalog live in
+`lib/workout/` and use account-scoped service adapters. The production entry
+point enables workouts in debug builds after acceptance of the labeled draft
+privacy policy. Release workout access still requires a reviewed policy.
+
+## Android development setup
+
+Follow the [repository quick start](../README.md#quick-start-for-the-p3-android-build)
+to select the revision, configure hosted Supabase in the ignored `.env`, and
+run on an emulator. The quick start also covers the optional local stack for
+isolated testing and the limits of hosted verification. Open this directory
+(`rep_rank/`) in VS Code. Windows desktop builds also require Windows desktop
+C++ build tools.
+
+Run these optional development checks from this directory:
+
+```powershell
+flutter analyze --no-pub
+flutter test --no-pub --reporter expanded
+flutter test --no-pub --coverage --branch-coverage --reporter expanded
+```
+
+The build copies only validated public settings into an extractable app asset. Keep service-role keys, database passwords and other privileged secrets out of app configuration. A checkout without `.env` can still build and run tests, and the app shows a setup message when the effective URL or key is missing or invalid. Explicit `--dart-define` and `--dart-define-from-file` values override the corresponding defaults. Stop and rerun Flutter after editing `.env`.
+
+For a native authentication callback, supply `SUPABASE_AUTH_REDIRECT_URL` as a build define, or set it in `.env` and use the existing launcher to pass it to Flutter:
+
+```powershell
+dart run tool/flutter_with_auth_config.dart run
+```
+
+Rep Rank targets Android and iOS. Windows builds are for development and supplementary testing. Set `SUPABASE_AUTH_REDIRECT_URL` to the exact callback allowlisted in the approved Supabase environment. Android release builds use an HTTPS callback with a dotted host, no explicit port and a literal non-root path. The release manifest takes its host and path from the same build define the Dart client uses. The domain must serve `/.well-known/assetlinks.json` with the final package ID and SHA-256 signing certificate fingerprint. Supply the Play App Signing fingerprint when that certificate signs the distributed APK. See [Android App Links configuration](https://developer.android.com/training/app-links/configure-assetlinks).
+
+Android debug builds use the disposable development scheme for local tests. A confirmation email may use a browser flow and require the user to return and sign in. In-app password recovery requires a working platform return path. iOS link registration and signed release acceptance remain separate checks.
+
+## P3 integration
+
+The authenticated workout scope opens one SQLite database for the signed-in
+account. Logging and weekly goals use the shared store adapter. Sync uses the
+same database and shuts down before the database closes. Progress reads live
+workout History through the logging service. See the [P3 verification report
+and Android run instructions](../docs/p3/integration-verification.md).
+
+The UI contracts are in `lib/workout/components/service_contracts.dart`.
+The current UI captures one weight, set count and rep count per entry. If the
+team selects per-set storage, resolve round-trip and editing behavior for
+uneven sets before connecting an adapter. The shared UI does not touch SQLite
+or Supabase. Exercise artwork is bundled with [credits](assets/exercises/NOTICE.md).
+
+The public contract is in `lib/components/auth/auth_gateway.dart`. `Account` contains a required Supabase UUID in `id` and optional `email`. The gateway publishes phase changes through `states`. `currentAccount` returns null for signed-out, expired/restoring, confirmation-pending and recovery states. The app enforces eight characters for registration and password change. The checked-in local server setting is six. Sign-in preserves compatibility with existing passwords. No local or hosted server auth settings changed.
+
+Privacy acceptance uses shared preferences keyed by project, account and policy
+version. The debug draft queues receipts locally and retries against the
+Supabase privacy-receipts migration. The account deletion controller is wired
+to the account database purge callback and remains disabled pending U-7/T-5.
+
+See [verification and P3 evidence](../docs/p3/veda-auth-evidence.md) for the remaining acceptance runs and the local SQL suite.

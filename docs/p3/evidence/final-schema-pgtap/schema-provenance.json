@@ -1,0 +1,71 @@
+{
+  "schema_source_pr42_head": "1b725f66abb91ee6eec3a4b7f583d23b36ef08aa",
+  "pr41_head": "03f849ec001270fe75d5ae9323c872fd69a8d7ca",
+  "formally_tested_application": "1fa3336268ec856d50d225f7cee70255c52936c1",
+  "supabase_cli": "3.6.0",
+  "postgres_major": 17,
+  "project_id": "rep-rank-p3-schema-audit-1b725f6",
+  "local_database_target": "127.0.0.1:56322",
+  "config_overrides": [
+    "project ID",
+    "distinct local ports",
+    "seed disabled"
+  ],
+  "file_comparison": "Git blobs identical across all three commits. The archived execution files differ from the blobs only in line endings where applicable.",
+  "files": {
+    "supabase/migrations/20261122172556_add_schema.sql": {
+      "git_blob_sha256": "f94502c84d8b9b3dfb1fef4df71c021646f74daf005c2b57cec24be9a17dde4c",
+      "executed_file_sha256": "2e75c02609d2c0ac848180628a5f07aba5a8280cd842ea4c82ec30ba39237ddc"
+    },
+    "supabase/migrations/20261125213027_add_rls.sql": {
+      "git_blob_sha256": "000938a3e81a827e7589816abd242a6e7bfe4ef9f1a38a0ec978fdcd6057994e",
+      "executed_file_sha256": "52fabfe3017d7c021fac31c5cbf904aed338a3d5746d0bc8ef5431fcda6ba9a6"
+    },
+    "supabase/migrations/20261130190000_account_deletion_receipts.sql": {
+      "git_blob_sha256": "4cdc0686855a9b76947a17a54bc55d2371c8bb16beecd2a2e421a6baa2ff0c0a",
+      "executed_file_sha256": "c1af79a7729bd6420bddb98c2b21c1f835b019182a93f6c8344d67a6be81de18"
+    },
+    "supabase/migrations/20261203120000_sync_columns.sql": {
+      "git_blob_sha256": "30e784e2f33e6977e5c0e16aaa38dfce54ff3f88823aaaabb48f3f82a19da56e",
+      "executed_file_sha256": "cc653baa9732f34c98edca404eb77c55add7ef6de47c789437ec7db783c198e6"
+    },
+    "supabase/migrations/20261203180000_atomic_sync_upload.sql": {
+      "git_blob_sha256": "36b79752f58a3caaa3e709efb1983c92c2441b367f8f6ee9a754c7fe6c9642d6",
+      "executed_file_sha256": "4ee9c2af6054ea5ec71e83c813e02ef1fdbe45fad957e1a5b41e9904a30b452a"
+    },
+    "supabase/migrations/20261205000000_add_privacy_receipts.sql": {
+      "git_blob_sha256": "6c874f96015813322ffc13dd0152278b3319571fb9e70de3b5aec2a6e5668408",
+      "executed_file_sha256": "6f0751bb90c16a4ec75429cde8412d1c09c9d4f81e8149165ecc57dcbc7070e6"
+    },
+    "supabase/tests/database/sync_entry.test.sql": {
+      "git_blob_sha256": "385eac0ef10f30b6d30aa957acd2ad5fda0ca0347e814bbe20ef4dbd03eb720c",
+      "executed_file_sha256": "dfdd590f3cf4a5454742370e96567a7fc41e66c4027c3ab40535ade877e74dfa"
+    },
+    "supabase/tests/database/workout_rls.test.sql": {
+      "git_blob_sha256": "60b7afbfd5eb82d7d9395940572f5728d871ae405b0095e0b48262186d1a319a",
+      "executed_file_sha256": "39b4a0c40e4652406fea1389ddb24efc3aebabb25830eadefb6ec7b286a18453"
+    }
+  },
+  "applied_migration_versions": [
+    "20261122172556",
+    "20261125213027",
+    "20261130190000",
+    "20261203120000",
+    "20261203180000",
+    "20261205000000"
+  ],
+  "results": {
+    "sync_entry": {
+      "passed": 20,
+      "failed": 0
+    },
+    "workout_rls": {
+      "passed": 65,
+      "failed": 0
+    },
+    "total": {
+      "passed": 85,
+      "failed": 0
+    }
+  }
+}

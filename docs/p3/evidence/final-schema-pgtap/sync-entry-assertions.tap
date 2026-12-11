@@ -1,0 +1,21 @@
+1..20
+ok 1 - T-SYNC-11 ADR-02: first upload is stored
+ok 2 - T-SYNC-11 FR-09: 3 sets stored as 3 set rows
+ok 3 - T-SYNC-12 PR #31 review: a retry of the same version is ignored
+ok 4 - T-SYNC-12: still exactly 3 sets after the retry
+ok 5 - T-SYNC-13 ADR-02: a newer version is stored
+ok 6 - T-SYNC-13: the sets now match the newer version
+ok 7 - T-SYNC-14 ADR-02: an older version is ignored
+ok 8 - T-SYNC-14: the newer weight is kept
+ok 9 - T-SYNC-15: a failing set insert raises an error
+ok 10 - T-SYNC-15 PR #31 review: the old sets are still there, nothing half-written
+ok 11 - T-SYNC-15: the log kept its previous version
+ok 12 - T-SYNC-17 PR #31 review: a NULL set count is rejected
+ok 13 - T-SYNC-17: no exercise log was created for it
+ok 14 - T-SYNC-17: a NULL deleted flag is rejected
+ok 15 - T-SYNC-18 PR #31 review: a stale upload is rejected
+ok 16 - T-SYNC-18 ADR-02: no empty session was created by the rejected upload
+ok 17 - T-SYNC-19 ADR-02: an entry cannot move to another session
+ok 18 - T-SYNC-19: no empty session was created
+ok 19 - T-SYNC-16 CON-02: B cannot add an entry to A's session
+ok 20 - T-SYNC-16 QAS-02: A's session still has only A's entry

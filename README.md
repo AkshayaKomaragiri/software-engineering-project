@@ -1,5 +1,4 @@
 # Rep Rank
-
 Rep Rank is a mobile fitness tracking application developed by Team 3 for CS 3354 Software Engineering, Fall 2026.
 
 ## Project Features

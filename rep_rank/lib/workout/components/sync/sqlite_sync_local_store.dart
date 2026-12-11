@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
 import '../../domain/models.dart';
+import '../local_store/workout_records.dart';
 import 'sync_record.dart';
 import 'sync_local_store.dart';
 
@@ -49,9 +50,8 @@ class SqliteSyncLocalStore implements SyncLocalStore {
       'set_log',
       where: 'exercise_log_id = ? AND deleted_at IS NULL',
       whereArgs: [id],
-      orderBy: 'set_log_id ASC',
+      orderBy: 'rowid ASC',
     );
-    final firstSet = sets.isEmpty ? null : sets.first;
     return SyncRecord(
       sessionDate: dateOnly(DateTime.parse(row['start_time'] as String)),
       entry: ExerciseEntry(
@@ -59,9 +59,7 @@ class SqliteSyncLocalStore implements SyncLocalStore {
         userId: userId,
         sessionId: row['session_id'] as String,
         exerciseId: row['exercise_id'] as String,
-        weight: (firstSet?['weight'] as num? ?? 0).toDouble(),
-        sets: sets.length,
-        reps: (firstSet?['repetitions'] as num? ?? 0).toInt(),
+        setDetails: decodeWorkoutSets(sets),
         createdAt: DateTime.parse(row['created_at'] as String),
         updatedAt: DateTime.parse(row['updated_at'] as String),
         deleted: row['deleted_at'] != null,
@@ -136,12 +134,12 @@ class SqliteSyncLocalStore implements SyncLocalStore {
       );
 
       if (!entry.deleted) {
-        for (int i = 0; i < entry.sets; i++) {
+        for (final (i, set) in entry.setDetails.indexed) {
           await txn.insert('set_log', {
             'set_log_id': '${entry.id}_set_$i', // Generate unique local ID
             'exercise_log_id': entry.id,
-            'weight': entry.weight,
-            'repetitions': entry.reps,
+            'weight': set.weight,
+            'repetitions': set.reps,
           });
         }
       }

@@ -2,34 +2,43 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../components/logging/entry_validation.dart';
 import '../../components/service_contracts.dart';
 import '../../domain/models.dart';
 import '../../../theme/rep_rank_theme.dart';
 import '../widgets/common.dart';
-import 'choose_exercise_screen.dart';
 
 class RecordEntryScreen extends StatefulWidget {
   const RecordEntryScreen({
     super.key,
     required this.services,
     required this.exercise,
-    this.entry,
-  });
+    required ExerciseEntry this.entry,
+  }) : draftSets = null;
+
+  const RecordEntryScreen.draft({
+    super.key,
+    required this.services,
+    required this.exercise,
+    this.draftSets = const [],
+  }) : entry = null;
   final WorkoutUiServices services;
   final Exercise exercise;
   final ExerciseEntry? entry;
+  final List<WorkoutSet>? draftSets;
 
   @override
   State<RecordEntryScreen> createState() => _RecordEntryScreenState();
 }
 
+typedef _SetFields = ({
+  TextEditingController weight,
+  TextEditingController reps,
+});
+
 class _RecordEntryScreenState extends State<RecordEntryScreen> {
-  late Exercise _exercise;
-  late final TextEditingController _weight;
-  late final TextEditingController _sets;
-  late final TextEditingController _reps;
+  final List<_SetFields> _sets = [];
   late Future<PreviousPerformance?> _previous;
-  Future<List<Session>?>? _feedbackHistory;
   Map<String, String> _errors = {};
   String? _saveError;
   ExerciseEntry? _saved;
@@ -38,63 +47,85 @@ class _RecordEntryScreenState extends State<RecordEntryScreen> {
   @override
   void initState() {
     super.initState();
-    _exercise = widget.exercise;
-    _weight = TextEditingController(
-      text: widget.entry == null ? '' : widget.entry!.weight.toString(),
-    );
-    _sets = TextEditingController(text: '${widget.entry?.sets ?? 3}');
-    _reps = TextEditingController(text: '${widget.entry?.reps ?? 8}');
-    _previous = widget.services.guard(
-      () => widget.services.logging.previousPerformance(_exercise.id),
-    );
-    for (final controller in [_weight, _sets, _reps]) {
-      controller.addListener(_refreshEstimate);
+    for (final set in widget.draftSets ?? widget.entry!.setDetails) {
+      _sets.add(
+        _newSet(weight: workoutWeightLabel(set.weight), reps: '${set.reps}'),
+      );
     }
+    if (_sets.isEmpty) _sets.add(_newSet());
+    _previous = widget.services.guard(
+      () => widget.services.logging.previousPerformance(widget.exercise.id),
+    );
   }
 
   bool get _canUpdate => mounted && widget.services.isActive;
+
+  _SetFields _newSet({String weight = '', String reps = '8'}) => (
+    weight: TextEditingController(text: weight)..addListener(_refreshEstimate),
+    reps: TextEditingController(text: reps)..addListener(_refreshEstimate),
+  );
 
   void _refreshEstimate() {
     if (_canUpdate) setState(() {});
   }
 
+  void _disposeSet(_SetFields set) {
+    set.weight.dispose();
+    set.reps.dispose();
+  }
+
   @override
   void dispose() {
-    for (final controller in [_weight, _sets, _reps]) {
-      controller.removeListener(_refreshEstimate);
-      controller.dispose();
+    for (final set in _sets) {
+      _disposeSet(set);
     }
     super.dispose();
+  }
+
+  void _addSet() {
+    final previous = _sets.last;
+    setState(
+      () => _sets.add(
+        _newSet(weight: previous.weight.text, reps: previous.reps.text),
+      ),
+    );
+  }
+
+  void _removeSet(int index) {
+    FocusScope.of(context).unfocus();
+    final removed = _sets[index];
+    setState(() {
+      _sets.removeAt(index);
+      _errors = {};
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _disposeSet(removed));
   }
 
   Future<void> _save() async {
     if (_busy || !_canUpdate) return;
     FocusScope.of(context).unfocus();
+    final input = EntryInput.perSet([
+      for (final set in _sets) (weight: set.weight.text, reps: set.reps.text),
+    ]);
+    final entry = widget.entry;
+    if (entry == null) {
+      _saveDraft(input);
+      return;
+    }
     setState(() {
       _busy = true;
       _errors = {};
       _saveError = null;
     });
     try {
-      final input = EntryInput(
-        weight: _weight.text.trim(),
-        sets: _sets.text.trim(),
-        reps: _reps.text.trim(),
-      );
-      final service = widget.services.logging;
       final result = await widget.services.guard(
-        () => widget.entry == null
-            ? service.recordEntry(_exercise.id, input)
-            : service.updateEntry(widget.entry!, input),
+        () => widget.services.logging.updateEntry(entry, input),
       );
       if (!_canUpdate) return;
       setState(() {
         switch (result) {
           case SavedEntry(:final entry):
             _saved = entry;
-            if (widget.entry == null) {
-              _feedbackHistory = _loadFeedbackHistory();
-            }
           case InvalidEntry(:final errors):
             _errors = errors;
           case StorageFailed(:final message):
@@ -116,121 +147,59 @@ class _RecordEntryScreenState extends State<RecordEntryScreen> {
     }
   }
 
-  Future<void> _recordAnother() async {
-    if (!widget.services.isActive) return;
-    final exercise = await Navigator.push<Exercise>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ChooseExerciseScreen(services: widget.services),
-      ),
-    );
-    if (exercise == null || !mounted || !widget.services.isActive) return;
-    setState(() {
-      _exercise = exercise;
-      _saved = null;
-      _errors = {};
-      _saveError = null;
-      _weight.clear();
-      _sets.text = '3';
-      _reps.text = '8';
-      _previous = widget.services.guard(
-        () => widget.services.logging.previousPerformance(exercise.id),
-      );
-      _feedbackHistory = null;
-    });
-  }
-
-  Future<List<Session>?> _loadFeedbackHistory() async {
-    try {
-      return await widget.services.guard(widget.services.logging.history);
-    } catch (_) {
-      return null;
+  void _saveDraft(EntryInput input) {
+    final check = checkSets(input);
+    final sets = check.values;
+    if (sets == null) {
+      setState(() => _errors = check.errors);
+      return;
     }
-  }
-
-  String? _feedback(List<Session> history) {
-    final saved = _saved!;
-    final previous = _previousPerformances(history, saved);
-    if (previous.isEmpty) return 'First ${_exercise.name} logged';
-    final comparable =
-        previous
-            .where((performance) => performance.entry.reps == saved.reps)
-            .toList()
-          ..sort(_latestPerformanceFirst);
-    if (comparable.isEmpty) return null;
-    final difference = saved.weight - comparable.first.entry.weight;
-    if (difference == 0) {
-      return 'Same weight as last time at ${saved.reps} reps';
-    }
-    final amount = double.parse(difference.abs().toStringAsPrecision(12));
-    final label = amount == amount.truncateToDouble()
-        ? amount.toInt().toString()
-        : amount.toString();
-    final direction = difference > 0 ? 'heavier' : 'lighter';
-    return '$label lb $direction than last time at ${saved.reps} reps';
-  }
-
-  List<PreviousPerformance> _previousPerformances(
-    List<Session> history,
-    ExerciseEntry saved,
-  ) => [
-    for (final session in history)
-      for (final entry in session.entries)
-        if (!entry.deleted &&
-            entry.id != saved.id &&
-            entry.userId == saved.userId &&
-            entry.exerciseId == saved.exerciseId)
-          PreviousPerformance(date: session.sessionDate, entry: entry),
-  ];
-
-  int _latestPerformanceFirst(
-    PreviousPerformance left,
-    PreviousPerformance right,
-  ) {
-    final dateOrder = right.date.compareTo(left.date);
-    if (dateOrder != 0) return dateOrder;
-    return right.entry.updatedAt.compareTo(left.entry.updatedAt);
-  }
-
-  Widget _friendlyFeedback() {
-    if (widget.entry != null || !widget.services.isActive) {
-      return const SizedBox.shrink();
-    }
-    return FutureBuilder<List<Session>?>(
-      future: _feedbackHistory,
-      builder: (context, snapshot) {
-        if (!widget.services.isActive) return const SizedBox.shrink();
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const SizedBox.shrink();
-        }
-        final history = snapshot.data;
-        if (history == null) return const SizedBox.shrink();
-        final feedback = _feedback(history);
-        if (feedback == null) return const SizedBox.shrink();
-        return Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: Semantics(
-            liveRegion: true,
-            child: Text(
-              feedback,
-              key: const Key('save-feedback'),
-              textAlign: TextAlign.center,
-            ),
-          ),
-        );
-      },
-    );
+    Navigator.pop(context, sets);
   }
 
   double? get _estimate {
-    final weight = double.tryParse(_weight.text);
-    final reps = int.tryParse(_reps.text);
-    if (weight == null || !weight.isFinite || weight <= 0 || weight > 2000) {
-      return null;
+    double? best;
+    for (final set in _sets) {
+      final weight = parseWeight(set.weight.text);
+      final reps = parseWholeNumber(set.reps.text, max: maxReps);
+      if (weight == null || reps == null) continue;
+      final estimate = estimateOneRepMax(weight, reps);
+      if (best == null || estimate > best) best = estimate;
     }
-    if (reps == null || reps < 1 || reps > 100) return null;
-    return estimateOneRepMax(weight, reps);
+    return best;
   }
+
+  Widget _setRow(int index, _SetFields set) => Panel(
+    key: ObjectKey(set.weight),
+    child: Column(
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text('Set ${index + 1}')),
+            if (_sets.length > 1)
+              IconButton(
+                tooltip: 'Remove set ${index + 1}',
+                onPressed: _busy ? null : () => _removeSet(index),
+                icon: const Icon(Icons.close),
+              ),
+          ],
+        ),
+        _field(
+          name: 'weight-$index',
+          label: 'Weight (lb)',
+          controller: set.weight,
+          maximum: maxWeight.toInt(),
+          decimal: true,
+        ),
+        _field(
+          name: 'reps-$index',
+          label: 'Reps',
+          controller: set.reps,
+          maximum: maxReps,
+        ),
+      ],
+    ),
+  );
 
   Widget _field({
     required String name,
@@ -342,9 +311,8 @@ class _RecordEntryScreenState extends State<RecordEntryScreen> {
         style: Theme.of(context).textTheme.headlineSmall,
         textAlign: TextAlign.center,
       ),
-      _friendlyFeedback(),
       const SizedBox(height: 12),
-      Panel(child: Text('${_exercise.name}\n${entryLabel(_saved!)}')),
+      Panel(child: Text('${widget.exercise.name}\n${entryLabel(_saved!)}')),
       const SizedBox(height: 12),
       const Text(
         'Saved on this device. Cloud availability is shown in Account.',
@@ -357,16 +325,58 @@ class _RecordEntryScreenState extends State<RecordEntryScreen> {
         },
         child: const Text('Done'),
       ),
-      if (widget.entry == null) ...[
-        const SizedBox(height: 12),
-        OutlinedButton(
-          key: const Key('record-another'),
-          onPressed: _recordAnother,
-          child: const Text('Record another'),
-        ),
-      ],
     ],
   );
+
+  String get _saveLabel {
+    if (_busy) return 'Saving...';
+    return widget.entry == null ? 'Save exercise' : 'Save entry';
+  }
+
+  List<Widget> _form(BuildContext context) => [
+    Text(
+      widget.exercise.name,
+      style: Theme.of(context).textTheme.headlineSmall,
+    ),
+    Text('${widget.exercise.category} · ${widget.exercise.equipment}'),
+    const SizedBox(height: 20),
+    _lastTime(),
+    const SectionLabel('Today’s performance'),
+    for (final (index, set) in _sets.indexed) ...[
+      _setRow(index, set),
+      const SizedBox(height: 8),
+    ],
+    OutlinedButton.icon(
+      onPressed: _busy || _sets.length >= maxSets ? null : _addSet,
+      icon: const Icon(Icons.add),
+      label: const Text('Add set'),
+    ),
+    const SizedBox(height: 12),
+    Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Best estimated 1RM: ${_estimate == null ? '—' : '${numberLabel(_estimate!)} lb'}',
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'An estimate from your logged lifts, not a fitness assessment.',
+          ),
+        ],
+      ),
+    ),
+    if (_saveError != null) ...[
+      const SizedBox(height: 16),
+      Notice(_saveError!, isError: true),
+    ],
+    const SizedBox(height: 24),
+    FilledButton(
+      key: const Key('entry-save'),
+      onPressed: _busy ? null : _save,
+      child: Text(_saveLabel),
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) => !widget.services.isActive
@@ -380,61 +390,7 @@ class _RecordEntryScreenState extends State<RecordEntryScreen> {
           body: ContentWidth(
             child: ListView(
               padding: const EdgeInsets.all(16),
-              children: _saved != null
-                  ? [_confirmation()]
-                  : [
-                      Text(
-                        _exercise.name,
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                      Text('${_exercise.category} · ${_exercise.equipment}'),
-                      const SizedBox(height: 20),
-                      _lastTime(),
-                      const SectionLabel('Today’s performance'),
-                      _field(
-                        name: 'weight',
-                        label: 'Weight (lb)',
-                        controller: _weight,
-                        maximum: 2000,
-                        decimal: true,
-                      ),
-                      _field(
-                        name: 'sets',
-                        label: 'Sets',
-                        controller: _sets,
-                        maximum: 50,
-                      ),
-                      _field(
-                        name: 'reps',
-                        label: 'Reps per set',
-                        controller: _reps,
-                        maximum: 100,
-                      ),
-                      Panel(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Estimated 1RM: ${_estimate == null ? '—' : '${numberLabel(_estimate!)} lb'}',
-                            ),
-                            const SizedBox(height: 8),
-                            const Text(
-                              'An estimate from your logged lifts, not a fitness assessment.',
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (_saveError != null) ...[
-                        const SizedBox(height: 16),
-                        Notice(_saveError!, isError: true),
-                      ],
-                      const SizedBox(height: 24),
-                      FilledButton(
-                        key: const Key('entry-save'),
-                        onPressed: _busy ? null : _save,
-                        child: Text(_busy ? 'Saving…' : 'Save entry'),
-                      ),
-                    ],
+              children: _saved != null ? [_confirmation()] : _form(context),
             ),
           ),
         );

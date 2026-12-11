@@ -7,6 +7,7 @@ import 'package:rep_rank/components/auth/auth_gateway.dart';
 import 'package:rep_rank/rep_rank_app.dart';
 import 'package:rep_rank/theme/appearance.dart';
 import 'package:rep_rank/workout/workout_home.dart';
+import 'package:rep_rank/workout/components/logging/entry_validation.dart';
 
 import 'support/privacy_fixture.dart';
 import 'widget_test.dart' show FakeGateway;
@@ -61,34 +62,59 @@ void main() {
 
     expect(find.text('Fixture policy'), findsOneWidget);
     expect(builds, 0);
-    expect(find.byKey(const Key('record-exercise')), findsNothing);
+    expect(find.byKey(const Key('record-session')), findsNothing);
     await _press(tester, find.text('Accept privacy policy'));
 
     expect(builds, 1);
-    expect(find.byKey(const Key('record-exercise')), findsOneWidget);
+    expect(find.byKey(const Key('record-session')), findsOneWidget);
     expect(find.textContaining('Demo mode'), findsNothing);
-    await _press(tester, find.byKey(const Key('record-exercise')));
+    await _press(tester, find.byKey(const Key('record-session')));
+    final saveSession = find.widgetWithText(FilledButton, 'Save session');
+    expect(tester.widget<FilledButton>(saveSession).onPressed, isNull);
+    await _press(tester, find.text('Add exercise'));
     await tester.enterText(find.byKey(const Key('exercise-search')), 'bench');
     await tester.pumpAndSettle();
     await _press(tester, find.byKey(const Key('exercise-bench_press')));
-    await tester.enterText(find.byKey(const Key('weight')), '135');
-    await tester.enterText(find.byKey(const Key('sets')), '3');
-    await tester.enterText(find.byKey(const Key('reps')), '8');
-    await _press(tester, find.byKey(const Key('entry-save')));
+    await tester.enterText(find.byKey(const Key('weight-0')), '135');
+    await tester.enterText(find.byKey(const Key('reps-0')), '8');
+    await _press(tester, find.text('Add set'));
+    await tester.enterText(find.byKey(const Key('weight-1')), '155');
+    await tester.enterText(find.byKey(const Key('reps-1')), '5');
+    await _saveDraftExercise(tester);
 
-    expect(find.byKey(const Key('save-confirmation')), findsOneWidget);
-    expect(find.text('Bench Press\n3 × 8 @ 135 lb'), findsOneWidget);
-    final stored = await fixtures.single.logging.todaysWorkout();
-    expect(stored?.userId, 'first');
-    expect(stored?.entries, hasLength(1));
-    expect(stored!.entries.single.exerciseId, 'bench_press');
-    expect(stored.entries.single.weight, 135);
-    expect(stored.entries.single.sets, 3);
-    expect(stored.entries.single.reps, 8);
-    await _press(tester, find.byKey(const Key('entry-done')));
+    expect(find.text('8 @ 135 lb · 5 @ 155 lb'), findsOneWidget);
+    expect(await fixtures.single.logging.history(), isEmpty);
+    await _press(tester, find.text('Add exercise'));
+    await tester.enterText(
+      find.byKey(const Key('exercise-search')),
+      'back squat',
+    );
+    await tester.pumpAndSettle();
+    await _press(tester, find.byKey(const Key('exercise-back_squat')));
+    await tester.enterText(find.byKey(const Key('weight-0')), '185');
+    await tester.enterText(find.byKey(const Key('reps-0')), '6');
+    await _saveDraftExercise(tester);
+
+    expect(await fixtures.single.logging.history(), isEmpty);
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(find.text('Discard this session?'), findsOneWidget);
+    await _press(tester, find.text('Keep recording'));
+    await _press(tester, saveSession);
+    expect(find.text('Session saved'), findsOneWidget);
+    final stored = (await fixtures.single.logging.history()).single;
+    expect(stored.userId, 'first');
+    expect(stored.entries.map((entry) => entry.exerciseId), [
+      'bench_press',
+      'back_squat',
+    ]);
+    expect(stored.entries.first.setDetails, [
+      (weight: 135.0, reps: 8),
+      (weight: 155.0, reps: 5),
+    ]);
     await _press(tester, find.text('History').last);
     expect(find.byKey(const Key('session-session-first')), findsOneWidget);
-    expect(find.text('1 exercise entry'), findsOneWidget);
+    expect(find.text('2 exercise entries'), findsOneWidget);
     await _press(tester, find.text('Progress').last);
     expect(find.byKey(const Key('connected-progress')), findsOneWidget);
     expect(progressBuilds, greaterThan(0));
@@ -103,6 +129,15 @@ void main() {
     expect(find.byKey(const Key('session-session-first')), findsOneWidget);
 
     await _press(tester, find.byKey(const Key('session-session-first')));
+    await _press(tester, find.text('Back Squat'));
+    await tester.enterText(find.byKey(const Key('weight-0')), '195');
+    await _saveDraftExercise(tester);
+    await _press(tester, find.byKey(const Key('entry-done')));
+    expect(find.text('1 × 6 @ 195 lb'), findsOneWidget);
+    await _press(tester, find.byTooltip('Delete Back Squat'));
+    await _press(tester, find.byKey(const Key('confirm-delete')));
+    expect(find.text('Back Squat'), findsNothing);
+    expect(find.text('Bench Press'), findsOneWidget);
     await _press(tester, find.byTooltip('Delete Bench Press'));
     expect(find.text('Delete this entry?'), findsOneWidget);
     gateway.emit(const AuthState.signedOut());
@@ -184,7 +219,7 @@ void main() {
       await tester.pump();
       expect(fixtures, hasLength(1));
       expect(fixtures.single.scope.isActive, isTrue);
-      expect(find.byKey(const Key('record-exercise')), findsNothing);
+      expect(find.byKey(const Key('record-session')), findsNothing);
 
       gateway.emit(const AuthState.authenticated(_second));
       await tester.pumpAndSettle();
@@ -192,7 +227,7 @@ void main() {
       expect(fixtures.first.scope.isActive, isFalse);
       expect(fixtures.last.scope.isActive, isTrue);
       expect(cleanup, ['first-sync', 'first-store']);
-      expect(find.byKey(const Key('record-exercise')), findsOneWidget);
+      expect(find.byKey(const Key('record-session')), findsOneWidget);
       expect(fixtures.first.logging.reads, 0);
 
       firstResult.complete(fixtures.first.services);
@@ -231,6 +266,21 @@ Future<void> _press(WidgetTester tester, Finder target) async {
   await tester.ensureVisible(target);
   await tester.tap(target);
   await tester.pumpAndSettle();
+}
+
+Future<void> _saveDraftExercise(WidgetTester tester) async {
+  final save = find.byKey(const Key('entry-save'));
+  await tester.scrollUntilVisible(
+    save,
+    160,
+    scrollable: find
+        .descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
+  await _press(tester, save);
 }
 
 class _WorkoutFixture {
@@ -295,23 +345,35 @@ class _TestLogging extends WorkoutLoggingService {
     return PreviousPerformance(date: _now, entry: matching.last);
   }
 
-  @override
-  Future<EntrySaveResult> recordEntry(
-    String exerciseId,
-    EntryInput input,
-  ) async {
+  ExerciseEntry _appendEntry(String exerciseId, List<WorkoutSet> sets) {
     final entry = ExerciseEntry(
       id: 'entry-${_entries.length + 1}',
       userId: userId,
       sessionId: 'session-$userId',
       exerciseId: exerciseId,
-      weight: double.parse(input.weight),
-      sets: int.parse(input.sets),
-      reps: int.parse(input.reps),
+      setDetails: sets,
       createdAt: _now,
       updatedAt: _now,
     );
     _entries.add(entry);
+    return entry;
+  }
+
+  @override
+  Future<Session> recordSession(List<SessionExercise> exercises) async {
+    for (final item in exercises) {
+      _appendEntry(item.exercise.id, item.sets);
+    }
+    notifyListeners();
+    return _session;
+  }
+
+  @override
+  Future<EntrySaveResult> recordEntry(
+    String exerciseId,
+    EntryInput input,
+  ) async {
+    final entry = _appendEntry(exerciseId, checkSets(input).values!);
     notifyListeners();
     return SavedEntry(entry);
   }
@@ -322,9 +384,7 @@ class _TestLogging extends WorkoutLoggingService {
     EntryInput input,
   ) async {
     final updated = entry.copyWith(
-      weight: double.parse(input.weight),
-      sets: int.parse(input.sets),
-      reps: int.parse(input.reps),
+      setDetails: checkSets(input).values!,
       updatedAt: _now,
     );
     _entries[_entries.indexWhere((value) => value.id == entry.id)] = updated;

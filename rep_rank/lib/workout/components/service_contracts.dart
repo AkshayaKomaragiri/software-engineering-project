@@ -9,6 +9,7 @@ abstract class WorkoutLoggingService extends ChangeNotifier {
   Future<Session?> todaysWorkout();
   List<Exercise> findExercises(String text);
   Future<PreviousPerformance?> previousPerformance(String exerciseId);
+  Future<Session> recordSession(List<SessionExercise> exercises);
   Future<EntrySaveResult> recordEntry(String exerciseId, EntryInput input);
   Future<EntrySaveResult> updateEntry(ExerciseEntry entry, EntryInput input);
   Future<void> deleteEntry(ExerciseEntry entry);

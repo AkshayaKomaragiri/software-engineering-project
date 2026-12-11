@@ -209,7 +209,11 @@ Future<void> _verifyWorkoutSync(
     final offline = await open(phone, online: false);
     final saved = await offline.logging.recordEntry(
       'bench_press',
-      const EntryInput(weight: '135', sets: '3', reps: '10'),
+      const EntryInput.perSet([
+        (weight: '135', reps: '10'),
+        (weight: '155', reps: '5'),
+        (weight: '145', reps: '8'),
+      ]),
     ) as SavedEntry;
     await offline.scope.close();
 
@@ -226,7 +230,11 @@ Future<void> _verifyWorkoutSync(
     final received =
         (await secondDevice.logging.history()).single.entries.single;
     expect(received.id, saved.entry.id);
-    expect((received.weight, received.sets, received.reps), (135, 3, 10));
+    expect(received.setDetails, [
+      (weight: 135.0, reps: 10),
+      (weight: 155.0, reps: 5),
+      (weight: 145.0, reps: 8),
+    ]);
     expect(
       await otherAccount
           .from('exercise_log')

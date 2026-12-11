@@ -29,6 +29,9 @@ abstract interface class WorkoutRecords {
   /// Saves a local change and marks it pending for Sync (one transaction).
   Future<void> save(SyncRecord record);
 
+  /// Saves a new session and marks all its exercises pending in one transaction.
+  Future<void> saveSession(Session session);
+
   Future<String?> readSetting(String key);
 
   /// Stores [value] under [key]; null removes the setting.
@@ -37,7 +40,8 @@ abstract interface class WorkoutRecords {
 
 /// The one store each account gets: what the services need plus what Sync
 /// needs. Opened per account and closed with the account scope (CON-02).
-abstract interface class WorkoutStore implements WorkoutRecords, SyncLocalStore {}
+abstract interface class WorkoutStore
+    implements WorkoutRecords, SyncLocalStore {}
 
 /// Keeps one account's records in memory. Nothing survives an app restart,
 /// so the app relies on Sync to bring records back until SQLite is merged.
@@ -47,6 +51,13 @@ class InMemoryWorkoutStore extends InMemorySyncLocalStore
 
   @override
   Future<void> save(SyncRecord record) async => saveLocal(record);
+
+  @override
+  Future<void> saveSession(Session session) async {
+    for (final entry in session.entries) {
+      saveLocal(SyncRecord(entry: entry, sessionDate: session.sessionDate));
+    }
+  }
 
   @override
   Future<List<Session>> workoutHistory() async => buildSessions(all);

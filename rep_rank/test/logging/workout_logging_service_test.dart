@@ -57,6 +57,34 @@ void main() {
 
   tearDown(() => logging.dispose());
 
+  test(
+    'saving a session groups exercises without merging same-day visits',
+    () async {
+      const catalog = ExerciseCatalog();
+      final bench = (
+        exercise: catalog.byId('bench_press')!,
+        sets: [(weight: 135.0, reps: 8)],
+      );
+      final squat = (
+        exercise: catalog.byId('back_squat')!,
+        sets: [(weight: 185.0, reps: 5)],
+      );
+      final morning = await logging.recordSession([bench, squat]);
+      now = now.add(const Duration(hours: 6));
+      final evening = await logging.recordSession([squat]);
+
+      expect((await logging.history()).map((item) => item.id), [
+        evening.id,
+        morning.id,
+      ]);
+      expect(morning.entries.map((entry) => entry.sessionId), [
+        morning.id,
+        morning.id,
+      ]);
+      expect((await logging.workout(morning.id))!.entries, hasLength(2));
+    },
+  );
+
   test('T-LOG-01 FR-01 the saved weight, sets and reps match what was '
       'entered, decimals included', () async {
     final result = await logging.recordEntry(

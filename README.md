@@ -10,6 +10,8 @@ Rep Rank is a mobile fitness tracking application developed by Team 3 for CS 335
 - User authentication
 - Cross-device workout records
 
+Workouts with different weights or reps per set save locally. To sync those entries, the backend must have the `20261211160000_sync_individual_sets` migration.
+
 ## Quick start for the P3 Android build
 
 ### 1. Install the tools and check out the submission
@@ -44,7 +46,7 @@ npx.cmd --yes supabase@3.4.0 status
 npx.cmd --yes supabase@3.4.0 migration list
 ```
 
-On a new stack, `start` uses the checked-in `supabase/config.toml` and applies the six SQL migrations in `supabase/migrations/`. With CLI 3.4.0, `migration list` targets the local stack by default. The exercise catalog rows are included in a migration. The repository supplies no seed file or pre-created demo account. If the CLI warns that `supabase/seed.sql` is missing, check whether startup otherwise completed and all six migrations are recorded. On macOS or Linux, use `npx` in place of `npx.cmd`. [Supabase local workflow](https://supabase.com/docs/guides/local-development/cli-workflows)
+On a new stack, `start` uses the checked-in `supabase/config.toml` and applies the SQL migrations in `supabase/migrations/`. With CLI 3.4.0, `migration list` targets the local stack by default. The exercise catalog rows are included in a migration. The repository supplies no seed file or pre-created demo account. If the CLI warns that `supabase/seed.sql` is missing, check whether startup otherwise completed and all migrations are recorded. On macOS or Linux, use `npx` in place of `npx.cmd`. [Supabase local workflow](https://supabase.com/docs/guides/local-development/cli-workflows)
 
 The standard API runs at **`http://127.0.0.1:54321`** on the computer and **`http://10.0.2.2:54321`** from a standard Android Studio emulator. Studio is available on host port **54323**. The P3 rehearsal APK used a separate disposable backend on **55321**. Use **54321** here and run from source.
 
@@ -79,14 +81,14 @@ For later hosted sessions, boot the emulator and run Flutter again. With the loc
 | No emulator or device offline | Start the AVD in Device Manager, wait for Android to boot, then run `flutter devices`. Select its exact device ID. |
 | Supabase setup message, login timeout, or connection refused | Check the ignored `.env`, use the matching public key for the URL, restart Flutter, and verify local Auth at `http://127.0.0.1:54321/auth/v1/health`. Android emulator traffic uses `10.0.2.2`. |
 | Local stack reports a port conflict | Check for another service already using the configured ports. Resolve the conflict before starting the stack. Keep existing project data and volumes intact. |
-| Login succeeds but workout or privacy tables are missing | Confirm all six migrations on the backend the app is actually using. On a team-hosted project, contact its owner. |
+| Login succeeds but workout or privacy tables are missing | Confirm all migrations on the backend the app is actually using. On a team-hosted project, contact its owner. |
 
 ### Appendix B independent clean-clone check
 
 Ask a teammate who did not prepare this setup to use a fresh clone and a fresh local Supabase instance on their own machine, with no existing `.env`, demo APK, database snapshot, or rehearsal credentials. Give them the proposed README and the submission SHA. Have them follow the quick start as written and record:
 
 1. Date/time, reviewer, OS, exact Git SHA, Flutter/Dart, Android emulator/API, Docker and Supabase CLI versions.
-2. Backend health, six applied migrations, `flutter pub get`, and successful source launch. Keep only credential-free excerpts and screenshots.
+2. Backend health, the applied migrations, `flutter pub get`, and successful source launch. Keep only credential-free excerpts and screenshots.
 3. Synthetic registration/login, draft privacy acceptance, exercise search, one workout save, and the matching entry in History after closing and relaunching the app. Record expected and observed outcomes with a screenshot reference.
 4. Any manual intervention, exact failing command and error, or skipped step. Mark the result **PASS**, **PARTIAL**, or **FAIL** and attach the reviewer’s dated evidence to Appendix B. Record hosted setup separately if it was exercised.
 

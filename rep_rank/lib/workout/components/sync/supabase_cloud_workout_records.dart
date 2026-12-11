@@ -8,8 +8,7 @@
 //   sessionId + sessionDate -> workout_sessions (session_id, start_time)
 //   id, exerciseId, times   -> exercise_log (exercise_log_id, exercise_id,
 //                                            updated_at, deleted_at)
-//   weight, sets, reps      -> set_log: one row per set, each with the same
-//                                       weight and repetitions (decision T-1)
+//   setDetails             -> set_log: weight and repetitions per set
 //
 // The app's exercise ids are catalog slugs ("bench_press"); the cloud uses
 // UUIDs. The exercises.slug column (migration 20261203120000) links them.
@@ -19,6 +18,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../domain/models.dart';
+import '../local_store/workout_records.dart';
 import 'cloud_workout_records.dart';
 import 'sync_record.dart';
 
@@ -36,7 +36,7 @@ class SupabaseCloudWorkoutRecords implements CloudWorkoutRecords {
   static const _logColumns =
       'exercise_log_id, session_id, exercise_id, created_at, updated_at, '
       'deleted_at, workout_sessions!inner(start_time, user_id), '
-      'set_log(weight, repetitions, deleted_at)';
+      'set_log(*)';
 
   @override
   Future<List<SyncRecord>> fetchAll() => _guard(() async {
@@ -61,8 +61,10 @@ class SupabaseCloudWorkoutRecords implements CloudWorkoutRecords {
   @override
   Future<void> push(SyncRecord record) => _guard(() async {
     final entry = record.entry;
+    final sets = entry.setDetails;
+    final perSet = !entry.deleted && sets.any((set) => set != sets.first);
     await _client.rpc(
-      'sync_exercise_entry',
+      perSet ? 'sync_exercise_entry_sets' : 'sync_exercise_entry',
       params: {
         'p_session_id': entry.sessionId,
         'p_session_start': _iso(dateOnly(record.sessionDate)),
@@ -71,9 +73,16 @@ class SupabaseCloudWorkoutRecords implements CloudWorkoutRecords {
         'p_created_at': _iso(entry.createdAt),
         'p_updated_at': _iso(entry.updatedAt),
         'p_deleted': entry.deleted,
-        'p_weight': entry.weight,
-        'p_sets': entry.sets,
-        'p_reps': entry.reps,
+        if (perSet)
+          'p_set_details': [
+            for (final set in sets)
+              {'weight': set.weight, 'repetitions': set.reps},
+          ]
+        else ...{
+          'p_weight': entry.weight,
+          'p_sets': entry.sets,
+          'p_reps': entry.reps,
+        },
       },
     );
   });
@@ -92,7 +101,7 @@ class SupabaseCloudWorkoutRecords implements CloudWorkoutRecords {
         .toList();
     final deleted = row['deleted_at'] != null;
     if (!deleted && sets.isEmpty) return null;
-    final first = sets.isEmpty ? null : sets.first;
+    sets.sort(_compareSetPosition);
     final updatedAt = DateTime.parse(row['updated_at'] as String);
     return SyncRecord(
       sessionDate: dateOnly(DateTime.parse(session['start_time'] as String)),
@@ -101,14 +110,24 @@ class SupabaseCloudWorkoutRecords implements CloudWorkoutRecords {
         userId: userId,
         sessionId: row['session_id'] as String,
         exerciseId: slug,
-        weight: (first?['weight'] as num? ?? 0).toDouble(),
-        sets: sets.length,
-        reps: (first?['repetitions'] as num? ?? 0).toInt(),
+        setDetails: decodeWorkoutSets(sets),
         createdAt: DateTime.parse(row['created_at'] as String),
         updatedAt: updatedAt,
         deleted: deleted,
       ),
     );
+  }
+
+  static int _compareSetPosition(
+    Map<String, dynamic> a,
+    Map<String, dynamic> b,
+  ) {
+    final indexA = a['set_position'] as int? ?? 0;
+    final indexB = b['set_position'] as int? ?? 0;
+    final order = indexA.compareTo(indexB);
+    return order == 0
+        ? (a['set_log_id'] as String).compareTo(b['set_log_id'] as String)
+        : order;
   }
 
   /// Loads the slug <-> UUID map once per sign-in.

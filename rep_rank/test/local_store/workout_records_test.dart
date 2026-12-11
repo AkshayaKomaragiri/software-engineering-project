@@ -6,9 +6,11 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:rep_rank/workout/domain/models.dart';
+import 'package:rep_rank/workout/domain/exercise_progress.dart';
 import 'package:rep_rank/workout/components/local_store/create_local_store.dart';
 import 'package:rep_rank/workout/components/local_store/workout_records.dart';
 import 'package:rep_rank/workout/components/sync/sqlite_sync_local_store.dart';
+import 'package:rep_rank/workout/components/sync/sync_record.dart';
 
 void main() {
   setUpAll(() {
@@ -69,6 +71,72 @@ void main() {
 
     final found = await store.workoutById('session-1');
     expect(found?.id, 'session-1');
+  });
+
+  test(
+    'ordered mixed sets survive storage and sync and drive Progress',
+    () async {
+      const sets = [
+        (weight: 95.0, reps: 12),
+        (weight: 135.0, reps: 5),
+        (weight: 125.0, reps: 8),
+      ];
+      await store.save(session(), entry().copyWith(setDetails: sets));
+      final sync = SqliteSyncLocalStore(db, userId: 'user-a');
+      final pending = (await sync.pendingRecords()).single;
+      expect(pending.entry.setDetails, sets);
+      expect(
+        dailyExerciseProgress(
+          await store.workoutHistory(),
+        )['bench_press']!.single.estimate,
+        closeTo(158.333, .001),
+      );
+
+      const edited = [(weight: 120.0, reps: 6), (weight: 145.0, reps: 4)];
+      final remote = SyncRecord(
+        entry: pending.entry.copyWith(
+          setDetails: edited,
+          updatedAt: pending.updatedAt.add(const Duration(seconds: 1)),
+        ),
+        sessionDate: pending.sessionDate,
+      );
+      expect(await sync.applyRemote(remote), isTrue);
+      expect(
+        (await store.workoutHistory()).single.entries.single.setDetails,
+        edited,
+      );
+      expect(await sync.pendingRecords(), isEmpty);
+    },
+  );
+
+  test('a session with several exercises saves as a unit', () async {
+    final workout = session();
+    final first = entry();
+    final second = entry(id: 'entry-2');
+    Session withEntries(List<ExerciseEntry> entries) => Session(
+      id: workout.id,
+      userId: workout.userId,
+      sessionDate: workout.sessionDate,
+      entries: entries,
+    );
+
+    await expectLater(
+      store.saveSession(withEntries([first, second.copyWith(sets: 0)])),
+      throwsArgumentError,
+    );
+    expect(await store.workoutHistory(), isEmpty);
+
+    await store.saveSession(withEntries([first, second]));
+    final history = (await store.workoutHistory()).single;
+    expect(history.entries.map((item) => item.id), [first.id, second.id]);
+    final pending = await SqliteSyncLocalStore(
+      db,
+      userId: 'user-a',
+    ).pendingRecords();
+    expect(
+      pending.map((record) => record.entry.id),
+      unorderedEquals([first.id, second.id]),
+    );
   });
 
   test('T-STORE-04 UC-02: updating a workout persists new values', () async {

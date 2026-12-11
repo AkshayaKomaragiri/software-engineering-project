@@ -17,6 +17,7 @@ const repsError = 'Enter a whole number of reps from 1 to 100.';
 
 /// Weight, sets and reps that passed validation.
 typedef EntryValues = ({double weight, int sets, int reps});
+typedef SetCheck = ({List<WorkoutSet>? values, Map<String, String> errors});
 
 /// Either the parsed values, or one error per bad field keyed by the field
 /// name the record screen uses ('weight', 'sets', 'reps'). Never both.
@@ -33,6 +34,45 @@ EntryCheck checkEntry(EntryInput input) {
   };
   if (errors.isNotEmpty) return (values: null, errors: errors);
   return (values: (weight: weight!, sets: sets!, reps: reps!), errors: errors);
+}
+
+SetCheck checkSets(EntryInput input) {
+  final details = input.setDetails;
+  if (details == null) {
+    final checked = checkEntry(input);
+    final values = checked.values;
+    return (
+      values: values == null
+          ? null
+          : List.filled(values.sets, (
+              weight: values.weight,
+              reps: values.reps,
+            )),
+      errors: checked.errors,
+    );
+  }
+  return _checkIndividualSets(details);
+}
+
+SetCheck _checkIndividualSets(List<SetInput> details) {
+  if (details.isEmpty || details.length > maxSets) {
+    return (values: null, errors: {'sets': setsError});
+  }
+  final values = <WorkoutSet>[];
+  final errors = <String, String>{};
+  for (final (index, inputSet) in details.indexed) {
+    final weight = parseWeight(inputSet.weight);
+    final reps = parseWholeNumber(inputSet.reps, max: maxReps);
+    if (weight == null) errors['weight-$index'] = weightError;
+    if (reps == null) errors['reps-$index'] = repsError;
+    if (weight != null && reps != null) {
+      values.add((weight: weight, reps: reps));
+    }
+  }
+  return (
+    values: errors.isEmpty ? List.unmodifiable(values) : null,
+    errors: errors,
+  );
 }
 
 /// The weight in lb, or null if it is missing, not a number, 0 or less, or

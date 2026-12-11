@@ -1,0 +1,3 @@
+Candidate: 1fa3336268ec856d50d225f7cee70255c52936c1
+Source: adb shell dumpsys connectivity on emulator-5554 before offline relaunch
+Active default network: none

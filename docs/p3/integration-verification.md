@@ -46,6 +46,10 @@ Requirement IDs and expected behavior match [P2 Team 3 Final, §3.1](https://git
 | FR-09 | Local-first sync, ADR-02/03. `SupabaseCloudWorkoutRecords`, `SqliteSyncLocalStore.markSynced()` | `T-SYNC-02`, `T-STORE-08`, the in-flight edit regression, and a real local Supabase round trip through two separate SQLite stores. | Partial. Transfer between Android emulators pending. |
 | FR-06 | Leaderboard | P2 priority WON’T | Outside scope. |
 
+### December 10 traceability update
+
+The table above preserves the scope of the original macOS integration run. The [final testing inventory](final-testing.md) includes later Android and provider evidence. For FR-02, T03 verifies offline reopen. For FR-09, T06 verifies same-account online transfer. T07 is partial for FR-02, FR-09 and ADR-02. Offline persistence and manual upload recovery passed, while automatic retry after reconnect failed in the reproduced sequence. T08 passes at the RPC replay boundary. T14 is partial because real two-emulator convergence covered one reconnect order. See the [reconnect finding](sync-reconnect-finding.md) for remaining verification.
+
 ## Appendix B — Run the candidate
 
 The portable Git bundle contains the same candidate and its history. Clone it into a new folder, or use the existing isolated workspace copy. In the app directory:

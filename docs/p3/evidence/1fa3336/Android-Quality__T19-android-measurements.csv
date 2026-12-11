@@ -1,0 +1,136 @@
+snapshot,orientation,target,class_name,bounds_px,width_px,height_px,density_dpi,width_dp,height_dp,threshold_comparison
+T18-account-landscape.xml,landscape,1 session a week,android.widget.Button,"(402, 497, 1998, 665)",1596,168,420,608.0,64.0,meets
+T18-account-landscape.xml,landscape,2 sessions a week,android.widget.Button,"(402, 665, 1998, 833)",1596,168,420,608.0,64.0,meets
+T18-account-landscape.xml,landscape,3 sessions a week,android.widget.Button,"(402, 833, 1998, 1001)",1596,168,420,608.0,64.0,meets
+T18-account-landscape.xml,landscape,4 sessions a week,android.widget.Button,"(402, 1001, 1998, 1080)",1596,79,420,608.0,30.1,meets
+T18-account-landscape.xml,landscape,Scrim,android.view.View,"(0, 0, 2400, 266)",2400,266,420,914.29,101.33,meets
+T18-account-portrait-return.xml,portrait,1 session a week,android.widget.Button,"(42, 761, 1038, 929)",996,168,420,379.43,64.0,meets
+T18-account-portrait-return.xml,portrait,2 sessions a week,android.widget.Button,"(42, 929, 1038, 1097)",996,168,420,379.43,64.0,meets
+T18-account-portrait-return.xml,portrait,3 sessions a week,android.widget.Button,"(42, 1097, 1038, 1265)",996,168,420,379.43,64.0,meets
+T18-account-portrait-return.xml,portrait,4 sessions a week,android.widget.Button,"(42, 1265, 1038, 1433)",996,168,420,379.43,64.0,meets
+T18-account-portrait-return.xml,portrait,5 sessions a week,android.widget.Button,"(42, 1433, 1038, 1601)",996,168,420,379.43,64.0,meets
+T18-account-portrait-return.xml,portrait,6 sessions a week,android.widget.Button,"(42, 1601, 1038, 1769)",996,168,420,379.43,64.0,meets
+T18-account-portrait-return.xml,portrait,7 sessions a week,android.widget.Button,"(42, 1769, 1038, 1937)",996,168,420,379.43,64.0,meets
+T18-account-portrait-return.xml,portrait,No weekly goal,android.widget.Button,"(42, 1937, 1038, 2105)",996,168,420,379.43,64.0,meets
+T18-account-portrait-return.xml,portrait,Scrim,android.view.View,"(0, 0, 1080, 530)",1080,530,420,411.43,201.9,meets
+T18-account-portrait-start.xml,portrait,Sync now,android.widget.Button,"(84, 916, 996, 1053)",912,137,420,347.43,52.19,meets
+T18-account-portrait-start.xml,portrait,Change goal,android.widget.Button,"(84, 1318, 996, 1444)",912,126,420,347.43,48.0,meets
+T18-account-portrait-start.xml,portrait,System / Use device appearance,android.widget.RadioButton,"(84, 1656, 996, 1814)",912,158,420,347.43,60.19,meets
+T18-account-portrait-start.xml,portrait,Light,android.widget.RadioButton,"(84, 1814, 996, 1982)",912,168,420,347.43,64.0,meets
+T18-account-portrait-start.xml,portrait,Dark,android.widget.RadioButton,"(84, 1982, 996, 2148)",912,166,420,347.43,63.24,meets
+T18-account-portrait-start.xml,portrait,Today / Tab 1 of 4,android.widget.Button,"(0, 2148, 270, 2337)",270,189,420,102.86,72.0,meets
+T18-account-portrait-start.xml,portrait,History / Tab 2 of 4,android.widget.Button,"(270, 2148, 540, 2337)",270,189,420,102.86,72.0,meets
+T18-account-portrait-start.xml,portrait,Progress / Tab 3 of 4,android.widget.Button,"(540, 2148, 810, 2337)",270,189,420,102.86,72.0,meets
+T18-account-portrait-start.xml,portrait,Account / Tab 4 of 4,android.widget.Button,"(810, 2148, 1080, 2337)",270,189,420,102.86,72.0,meets
+T18-entry-landscape-after-dismiss.xml,landscape,Back,android.widget.Button,"(11, 74, 137, 200)",126,126,420,48.0,48.0,meets
+T18-entry-landscape-after-dismiss.xml,landscape,Editable field,android.widget.EditText,"(297, 210, 2103, 251)",1806,41,420,688.0,15.62,inspect clipping / hit region
+T18-entry-landscape-after-dismiss.xml,landscape,3,android.widget.EditText,"(297, 251, 2103, 440)",1806,189,420,688.0,72.0,meets
+T18-entry-landscape-after-dismiss.xml,landscape,Decrease Sets,android.widget.Button,"(1851, 251, 1977, 377)",126,126,420,48.0,48.0,meets
+T18-entry-landscape-after-dismiss.xml,landscape,Increase Sets,android.widget.Button,"(1977, 251, 2103, 377)",126,126,420,48.0,48.0,meets
+T18-entry-landscape-after-dismiss.xml,landscape,9,android.widget.EditText,"(297, 440, 2103, 629)",1806,189,420,688.0,72.0,meets
+T18-entry-landscape-after-dismiss.xml,landscape,Decrease Reps per set,android.widget.Button,"(1851, 440, 1977, 566)",126,126,420,48.0,48.0,meets
+T18-entry-landscape-after-dismiss.xml,landscape,Increase Reps per set,android.widget.Button,"(1977, 440, 2103, 566)",126,126,420,48.0,48.0,meets
+T18-entry-landscape-after-dismiss.xml,landscape,Save entry,android.widget.Button,"(297, 901, 2103, 1038)",1806,137,420,688.0,52.19,meets
+T18-entry-landscape-before-dismiss.xml,landscape,3,android.widget.EditText,"(297, 210, 2103, 220)",1806,10,420,688.0,3.81,inspect clipping / hit region
+T18-entry-landscape-before-dismiss.xml,landscape,9,android.widget.EditText,"(297, 220, 2103, 394)",1806,174,420,688.0,66.29,meets
+T18-entry-landscape-before-dismiss.xml,landscape,Decrease Reps per set,android.widget.Button,"(1851, 220, 1977, 346)",126,126,420,48.0,48.0,meets
+T18-entry-landscape-before-dismiss.xml,landscape,Increase Reps per set,android.widget.Button,"(1977, 220, 2103, 346)",126,126,420,48.0,48.0,meets
+T18-entry-landscape-ime.xml,landscape,4,android.widget.EditText,"(297, 210, 2103, 220)",1806,10,420,688.0,3.81,inspect clipping / hit region
+T18-entry-portrait-ime.xml,portrait,Back,android.widget.Button,"(11, 74, 137, 200)",126,126,420,48.0,48.0,meets
+T18-entry-portrait-ime.xml,portrait,137.5,android.widget.EditText,"(42, 832, 1038, 1021)",996,189,420,379.43,72.0,meets
+T18-entry-portrait-ime.xml,portrait,Decrease Weight (lb),android.widget.Button,"(786, 832, 912, 958)",126,126,420,48.0,48.0,meets
+T18-entry-portrait-ime.xml,portrait,Increase Weight (lb),android.widget.Button,"(912, 832, 1038, 958)",126,126,420,48.0,48.0,meets
+T18-entry-portrait-ime.xml,portrait,4,android.widget.EditText,"(42, 1021, 1038, 1210)",996,189,420,379.43,72.0,meets
+T18-entry-portrait-ime.xml,portrait,Decrease Sets,android.widget.Button,"(786, 1021, 912, 1147)",126,126,420,48.0,48.0,meets
+T18-entry-portrait-ime.xml,portrait,Increase Sets,android.widget.Button,"(912, 1021, 1038, 1147)",126,126,420,48.0,48.0,meets
+T18-entry-portrait-ime.xml,portrait,9,android.widget.EditText,"(42, 1210, 1038, 1399)",996,189,420,379.43,72.0,meets
+T18-entry-portrait-ime.xml,portrait,Decrease Reps per set,android.widget.Button,"(786, 1210, 912, 1336)",126,126,420,48.0,48.0,meets
+T18-entry-portrait-ime.xml,portrait,Increase Reps per set,android.widget.Button,"(912, 1210, 1038, 1336)",126,126,420,48.0,48.0,meets
+T18-history-landscape-action.xml,landscape,Bench Press / 3 × 10 @ 126 lb,android.widget.Button,"(297, 378, 2103, 536)",1806,158,420,688.0,60.19,meets
+T18-history-landscape-action.xml,landscape,Delete Bench Press,android.widget.Button,"(1914, 394, 2040, 520)",126,126,420,48.0,48.0,meets
+T18-history-landscape.xml,landscape,Today / Tab 1 of 4,android.view.View,"(0, 231, 210, 399)",210,168,420,80.0,64.0,meets
+T18-history-landscape.xml,landscape,History / Tab 2 of 4,android.view.View,"(0, 399, 210, 567)",210,168,420,80.0,64.0,meets
+T18-history-landscape.xml,landscape,Progress / Tab 3 of 4,android.view.View,"(0, 567, 210, 735)",210,168,420,80.0,64.0,meets
+T18-history-landscape.xml,landscape,Account / Tab 4 of 4,android.view.View,"(0, 735, 210, 903)",210,168,420,80.0,64.0,meets
+T18-history-landscape.xml,landscape,"Dec 7, 2026 / 1 exercise entry",android.widget.Button,"(402, 252, 2208, 410)",1806,158,420,688.0,60.19,meets
+T18-history-landscape.xml,landscape,"Dec 6, 2026 / 1 exercise entry",android.widget.Button,"(402, 410, 2208, 567)",1806,157,420,688.0,59.81,meets
+T18-history-portrait-return-action.xml,portrait,Bench Press / 3 × 10 @ 126 lb,android.widget.Button,"(42, 378, 1038, 536)",996,158,420,379.43,60.19,meets
+T18-history-portrait-return-action.xml,portrait,Delete Bench Press,android.widget.Button,"(849, 394, 975, 520)",126,126,420,48.0,48.0,meets
+T18-history-portrait-return.xml,portrait,"Dec 7, 2026 / 1 exercise entry",android.widget.Button,"(42, 252, 1038, 410)",996,158,420,379.43,60.19,meets
+T18-history-portrait-return.xml,portrait,"Dec 6, 2026 / 1 exercise entry",android.widget.Button,"(42, 410, 1038, 567)",996,157,420,379.43,59.81,meets
+T18-progress-landscape-action.xml,landscape,"Daily estimates, Collapsed",android.view.View,"(402, 867, 2208, 1035)",1806,168,420,688.0,64.0,meets
+T18-progress-landscape-estimates-visible.xml,landscape,"Daily estimates, Expanded",android.view.View,"(402, 531, 2208, 699)",1806,168,420,688.0,64.0,meets
+T18-progress-landscape.xml,landscape,Bench Press,android.widget.Button,"(402, 252, 2208, 378)",1806,126,420,688.0,48.0,meets
+T18-progress-portrait-return-action.xml,portrait,Bench Press,android.widget.Button,"(42, 252, 1038, 378)",996,126,420,379.43,48.0,meets
+T18-progress-portrait-return-action.xml,portrait,"Daily estimates, Expanded",android.view.View,"(42, 1179, 1038, 1347)",996,168,420,379.43,64.0,meets
+T18-progress-portrait-return.xml,portrait,"Daily estimates, Collapsed",android.view.View,"(42, 1179, 1038, 1347)",996,168,420,379.43,64.0,meets
+T18-search-landscape-after-dismiss.xml,landscape,Bench Press,android.widget.EditText,"(308, 220, 2093, 367)",1785,147,420,680.0,56.0,meets
+T18-search-landscape-after-dismiss.xml,landscape,Clear search,android.widget.Button,"(1967, 231, 2093, 357)",126,126,420,48.0,48.0,meets
+T18-search-landscape-after-dismiss.xml,landscape,Bench Press / Chest · Barbell,android.widget.Button,"(308, 420, 2093, 630)",1785,210,420,680.0,80.0,meets
+T18-search-landscape-after-dismiss.xml,landscape,Close Grip Bench Press / Arms · Barbell,android.widget.Button,"(308, 630, 2093, 840)",1785,210,420,680.0,80.0,meets
+T18-search-landscape-after-dismiss.xml,landscape,Decline Bench Press / Chest · Barbell,android.widget.Button,"(308, 840, 2093, 1017)",1785,177,420,680.0,67.43,meets
+T18-search-portrait-ime.xml,portrait,Bench Press,android.widget.EditText,"(53, 242, 1028, 389)",975,147,420,371.43,56.0,meets
+T18-search-portrait-ime.xml,portrait,Clear search,android.widget.Button,"(901, 252, 1028, 378)",127,126,420,48.38,48.0,meets
+T18-search-portrait-ime.xml,portrait,Bench Press / Chest · Barbell,android.widget.Button,"(53, 441, 1028, 651)",975,210,420,371.43,80.0,meets
+T18-search-portrait-ime.xml,portrait,Close Grip Bench Press / Arms · Barbell,android.widget.Button,"(53, 651, 1028, 861)",975,210,420,371.43,80.0,meets
+T18-search-portrait-ime.xml,portrait,Decline Bench Press / Chest · Barbell,android.widget.Button,"(53, 861, 1028, 1071)",975,210,420,371.43,80.0,meets
+T18-search-portrait-ime.xml,portrait,Dumbbell Bench Press / Chest · Dumbbell,android.widget.Button,"(53, 1071, 1028, 1281)",975,210,420,371.43,80.0,meets
+T18-search-portrait-ime.xml,portrait,Incline Bench Press / Chest · Barbell,android.widget.Button,"(53, 1281, 1028, 1491)",975,210,420,371.43,80.0,meets
+T18-search-portrait-ime.xml,portrait,Incline Dumbbell Press / Chest · Dumbbell,android.widget.Button,"(53, 1491, 1028, 1517)",975,26,420,371.43,9.9,inspect clipping / hit region
+T18-today-landscape-action.xml,landscape,Editable field,android.widget.EditText,"(308, 220, 2093, 367)",1785,147,420,680.0,56.0,meets
+T18-today-landscape.xml,landscape,Set weekly goal,android.widget.Button,"(444, 722, 767, 848)",323,126,420,123.05,48.0,meets
+T18-today-portrait-return-action.xml,portrait,Editable field,android.widget.EditText,"(53, 242, 1028, 389)",975,147,420,371.43,56.0,meets
+T18-today-portrait-return-action.xml,portrait,Ab Wheel Rollout / Core · Ab wheel,android.widget.Button,"(53, 441, 1028, 651)",975,210,420,371.43,80.0,meets
+T18-today-portrait-return-action.xml,portrait,Arnold Press / Shoulders · Dumbbell,android.widget.Button,"(53, 651, 1028, 861)",975,210,420,371.43,80.0,meets
+T18-today-portrait-return-action.xml,portrait,Back Extension / Back · Roman chair,android.widget.Button,"(53, 861, 1028, 1071)",975,210,420,371.43,80.0,meets
+T18-today-portrait-return-action.xml,portrait,Back Squat / Legs · Barbell,android.widget.Button,"(53, 1071, 1028, 1281)",975,210,420,371.43,80.0,meets
+T18-today-portrait-return-action.xml,portrait,Barbell Curl / Arms · Barbell,android.widget.Button,"(53, 1281, 1028, 1491)",975,210,420,371.43,80.0,meets
+T18-today-portrait-return-action.xml,portrait,Barbell Row / Back · Barbell,android.widget.Button,"(53, 1491, 1028, 1517)",975,26,420,371.43,9.9,inspect clipping / hit region
+T18-today-portrait-return.xml,portrait,Set weekly goal,android.widget.Button,"(84, 722, 407, 848)",323,126,420,123.05,48.0,meets
+T18-today-portrait-return.xml,portrait,Record exercise,android.widget.Button,"(42, 1344, 1038, 1481)",996,137,420,379.43,52.19,meets
+T18-verified-account-landscape.xml,landscape,Sync now,android.widget.Button,"(444, 916, 2166, 1053)",1722,137,420,656.0,52.19,meets
+T18-verified-account-portrait-return.xml,portrait,Sync now,android.widget.Button,"(84, 631, 996, 767)",912,136,420,347.43,51.81,meets
+T18-verified-account-portrait-return.xml,portrait,Change goal,android.widget.Button,"(84, 1032, 996, 1158)",912,126,420,347.43,48.0,meets
+T18-verified-account-portrait-return.xml,portrait,System / Use device appearance,android.widget.RadioButton,"(84, 1371, 996, 1529)",912,158,420,347.43,60.19,meets
+T18-verified-account-portrait-return.xml,portrait,Light,android.widget.RadioButton,"(84, 1529, 996, 1697)",912,168,420,347.43,64.0,meets
+T18-verified-account-portrait-return.xml,portrait,Dark,android.widget.RadioButton,"(84, 1697, 996, 1865)",912,168,420,347.43,64.0,meets
+T18-verified-account-portrait-return.xml,portrait,Sign out,android.widget.Button,"(42, 1970, 1038, 2106)",996,136,420,379.43,51.81,meets
+T19-account-targets.xml,portrait,Sync now,android.widget.Button,"(84, 981, 996, 1118)",912,137,420,347.43,52.19,meets
+T19-account-targets.xml,portrait,Change goal,android.widget.Button,"(84, 1383, 996, 1509)",912,126,420,347.43,48.0,meets
+T19-account-targets.xml,portrait,System / Use device appearance,android.widget.RadioButton,"(84, 1721, 996, 1879)",912,158,420,347.43,60.19,meets
+T19-account-targets.xml,portrait,Light,android.widget.RadioButton,"(84, 1879, 996, 2047)",912,168,420,347.43,64.0,meets
+T19-account-targets.xml,portrait,Dark,android.widget.RadioButton,"(84, 2047, 996, 2148)",912,101,420,347.43,38.48,meets
+T19-delete-dialog-targets.xml,portrait,Cancel,android.widget.Button,"(477, 1317, 654, 1443)",177,126,420,67.43,48.0,meets
+T19-delete-dialog-targets.xml,portrait,Delete,android.widget.Button,"(675, 1317, 845, 1443)",170,126,420,64.76,48.0,meets
+T19-delete-dialog-targets.xml,portrait,Dismiss,android.view.View,"(0, 0, 1080, 2400)",1080,2400,420,411.43,914.29,meets
+T19-detail-targets.xml,portrait,Back,android.widget.Button,"(11, 139, 137, 265)",126,126,420,48.0,48.0,meets
+T19-detail-targets.xml,portrait,Bench Press / 3 × 5 @ 110 lb,android.widget.Button,"(42, 443, 1038, 601)",996,158,420,379.43,60.19,meets
+T19-detail-targets.xml,portrait,Delete Bench Press,android.widget.Button,"(849, 459, 975, 585)",126,126,420,48.0,48.0,meets
+T19-history-targets.xml,portrait,"Dec 8, 2026 / 1 exercise entry",android.widget.Button,"(42, 317, 1038, 475)",996,158,420,379.43,60.19,meets
+T19-record-targets.xml,portrait,Editable field,android.widget.EditText,"(42, 897, 1038, 1086)",996,189,420,379.43,72.0,meets
+T19-record-targets.xml,portrait,Decrease Weight (lb),android.widget.Button,"(786, 897, 912, 1023)",126,126,420,48.0,48.0,meets
+T19-record-targets.xml,portrait,Increase Weight (lb),android.widget.Button,"(912, 897, 1038, 1023)",126,126,420,48.0,48.0,meets
+T19-record-targets.xml,portrait,3,android.widget.EditText,"(42, 1086, 1038, 1275)",996,189,420,379.43,72.0,meets
+T19-record-targets.xml,portrait,Decrease Sets,android.widget.Button,"(786, 1086, 912, 1212)",126,126,420,48.0,48.0,meets
+T19-record-targets.xml,portrait,Increase Sets,android.widget.Button,"(912, 1086, 1038, 1212)",126,126,420,48.0,48.0,meets
+T19-record-targets.xml,portrait,8,android.widget.EditText,"(42, 1275, 1038, 1464)",996,189,420,379.43,72.0,meets
+T19-record-targets.xml,portrait,Decrease Reps per set,android.widget.Button,"(786, 1275, 912, 1401)",126,126,420,48.0,48.0,meets
+T19-record-targets.xml,portrait,Increase Reps per set,android.widget.Button,"(912, 1275, 1038, 1401)",126,126,420,48.0,48.0,meets
+T19-record-targets.xml,portrait,Save entry,android.widget.Button,"(42, 1790, 1038, 1926)",996,136,420,379.43,51.81,meets
+T19-search-targets.xml,portrait,Bench Press,android.widget.EditText,"(53, 307, 1028, 454)",975,147,420,371.43,56.0,meets
+T19-search-targets.xml,portrait,Clear search,android.widget.Button,"(901, 317, 1028, 443)",127,126,420,48.38,48.0,meets
+T19-search-targets.xml,portrait,Bench Press / Chest · Barbell,android.widget.Button,"(53, 506, 1028, 716)",975,210,420,371.43,80.0,meets
+T19-search-targets.xml,portrait,Close Grip Bench Press / Arms · Barbell,android.widget.Button,"(53, 716, 1028, 926)",975,210,420,371.43,80.0,meets
+T19-search-targets.xml,portrait,Decline Bench Press / Chest · Barbell,android.widget.Button,"(53, 926, 1028, 1136)",975,210,420,371.43,80.0,meets
+T19-search-targets.xml,portrait,Dumbbell Bench Press / Chest · Dumbbell,android.widget.Button,"(53, 1136, 1028, 1346)",975,210,420,371.43,80.0,meets
+T19-search-targets.xml,portrait,Incline Bench Press / Chest · Barbell,android.widget.Button,"(53, 1346, 1028, 1556)",975,210,420,371.43,80.0,meets
+T19-search-targets.xml,portrait,Incline Dumbbell Press / Chest · Dumbbell,android.widget.Button,"(53, 1556, 1028, 1766)",975,210,420,371.43,80.0,meets
+T19-sign-in-targets.xml,portrait,Editable field,android.widget.EditText,"(126, 986, 954, 1133)",828,147,420,315.43,56.0,meets
+T19-sign-in-targets.xml,portrait,Editable field,android.widget.EditText,"(126, 1185, 954, 1332)",828,147,420,315.43,56.0,meets
+T19-sign-in-targets.xml,portrait,Show password,android.widget.Button,"(828, 1196, 954, 1322)",126,126,420,48.0,48.0,meets
+T19-sign-in-targets.xml,portrait,Sign in,android.widget.Button,"(126, 1395, 954, 1532)",828,137,420,315.43,52.19,meets
+T19-sign-in-targets.xml,portrait,Forgot password?,android.widget.Button,"(359, 1637, 721, 1763)",362,126,420,137.9,48.0,meets
+T19-sign-in-targets.xml,portrait,New here? Create an account,android.widget.Button,"(265, 1763, 815, 1889)",550,126,420,209.52,48.0,meets
+T19-today-targets.xml,portrait,Set weekly goal,android.widget.Button,"(84, 724, 407, 850)",323,126,420,123.05,48.0,meets
+T19-today-targets.xml,portrait,Bench Press / 3 × 5 @ 110 lb,android.widget.Button,"(42, 1021, 1038, 1178)",996,157,420,379.43,59.81,meets
+T19-today-targets.xml,portrait,Record exercise,android.widget.Button,"(42, 1241, 1038, 1378)",996,137,420,379.43,52.19,meets

@@ -1,0 +1,42 @@
+[
+  {
+    "case": "owner-valid-short-token",
+    "http": 200,
+    "matching_rows": 1
+  },
+  {
+    "case": "malformed",
+    "http": 401,
+    "sqlstate": "PGRST301"
+  },
+  {
+    "case": "no-user-token",
+    "http": 200,
+    "matching_rows": 0
+  },
+  {
+    "case": "other-account-select",
+    "http": 200,
+    "matching_rows": 0
+  },
+  {
+    "case": "other-account-insert",
+    "http": 403,
+    "sqlstate": "42501"
+  },
+  {
+    "case": "owner-control",
+    "http": 200,
+    "matching_rows": 1
+  },
+  {
+    "case": "denied-session-absent",
+    "http": 200,
+    "matching_rows": 0
+  },
+  {
+    "case": "expired-same-signed-token",
+    "http": 401,
+    "sqlstate": "PGRST303"
+  }
+]

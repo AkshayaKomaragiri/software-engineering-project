@@ -1,0 +1,458 @@
+[
+  {
+    "target": "History",
+    "bounds": [
+      270,
+      2148,
+      540,
+      2337
+    ],
+    "edge": "left",
+    "tap_px": [
+      273,
+      2242
+    ],
+    "expected": "History",
+    "observed": true,
+    "labels": [
+      "History",
+      "REP RANK",
+      "Dec 8, 2026\n1 exercise entry",
+      "Today\nTab 1 of 4",
+      "History\nTab 2 of 4",
+      "Progress\nTab 3 of 4",
+      "Account\nTab 4 of 4"
+    ]
+  },
+  {
+    "target": "Dec 8, 2026",
+    "bounds": [
+      42,
+      317,
+      1038,
+      475
+    ],
+    "edge": "left",
+    "tap_px": [
+      45,
+      396
+    ],
+    "expected": "Workout detail",
+    "observed": true,
+    "labels": [
+      "Back",
+      "Workout detail",
+      "Dec 8, 2026",
+      "Bench Press\n3 \u00d7 5 @ 110 lb",
+      "Delete Bench Press",
+      "Select an entry to edit its weight, sets or reps."
+    ]
+  },
+  {
+    "target": "Delete Bench Press",
+    "bounds": [
+      849,
+      459,
+      975,
+      585
+    ],
+    "edge": "left",
+    "tap_px": [
+      852,
+      522
+    ],
+    "expected": "Delete this entry?",
+    "observed": true,
+    "labels": [
+      "Delete this entry?",
+      "Bench Press\n3 \u00d7 5 @ 110 lb",
+      "Cancel",
+      "Delete",
+      "Dismiss"
+    ]
+  },
+  {
+    "target": "Bench Press",
+    "bounds": [
+      42,
+      443,
+      1038,
+      601
+    ],
+    "edge": "left",
+    "tap_px": [
+      45,
+      522
+    ],
+    "expected": "Edit entry",
+    "observed": true,
+    "labels": [
+      "Back",
+      "Edit entry",
+      "Bench Press",
+      "Chest \u00b7 Barbell",
+      "LAST TIME\nDec 8, 2026\n3 \u00d7 5 @ 110 lb",
+      "TODAY\u2019S PERFORMANCE",
+      "110.0",
+      "Decrease Weight (lb)",
+      "Increase Weight (lb)",
+      "3",
+      "Decrease Sets",
+      "Increase Sets",
+      "5",
+      "Decrease Reps per set",
+      "Increase Reps per set",
+      "Estimated 1RM: 128.3 lb\nAn estimate from your logged lifts, not a fitness assessment.",
+      "Save entry"
+    ]
+  },
+  {
+    "target": "Today",
+    "bounds": [
+      0,
+      2148,
+      270,
+      2337
+    ],
+    "edge": "right",
+    "tap_px": [
+      266,
+      2242
+    ],
+    "expected": "Today",
+    "observed": true,
+    "labels": [
+      "Today",
+      "REP RANK",
+      "Dec 8, 2026",
+      "THIS WEEK",
+      "1 session completed\nMonday to Sunday",
+      "Set weekly goal",
+      "TODAY\u2019S WORKOUT",
+      "Bench Press\n3 \u00d7 5 @ 110 lb",
+      "Record exercise",
+      "Today\nTab 1 of 4",
+      "History\nTab 2 of 4",
+      "Progress\nTab 3 of 4",
+      "Account\nTab 4 of 4"
+    ]
+  },
+  {
+    "target": "Record exercise",
+    "bounds": [
+      42,
+      1241,
+      1038,
+      1378
+    ],
+    "edge": "left",
+    "tap_px": [
+      45,
+      1309
+    ],
+    "expected": "Choose an exercise",
+    "observed": true,
+    "labels": [
+      "Back",
+      "Choose an exercise",
+      "Ab Wheel Rollout\nCore \u00b7 Ab wheel",
+      "Arnold Press\nShoulders \u00b7 Dumbbell",
+      "Back Extension\nBack \u00b7 Roman chair",
+      "Back Squat\nLegs \u00b7 Barbell",
+      "Barbell Curl\nArms \u00b7 Barbell"
+    ]
+  },
+  {
+    "target": "Clear search",
+    "bounds": [
+      901,
+      317,
+      1028,
+      443
+    ],
+    "edge": "left",
+    "tap_px": [
+      904,
+      380
+    ],
+    "expected": "Ab Wheel Rollout",
+    "observed": true,
+    "labels": [
+      "Back",
+      "Choose an exercise",
+      "Ab Wheel Rollout\nCore \u00b7 Ab wheel",
+      "Arnold Press\nShoulders \u00b7 Dumbbell",
+      "Back Extension\nBack \u00b7 Roman chair",
+      "Back Squat\nLegs \u00b7 Barbell",
+      "Barbell Curl\nArms \u00b7 Barbell",
+      "Barbell Row\nBack \u00b7 Barbell",
+      "Barbell Shrug\nBack \u00b7 Barbell",
+      "Bench Press\nChest \u00b7 Barbell",
+      "Bulgarian Split Squat\nLegs \u00b7 Dumbbell"
+    ]
+  },
+  {
+    "target": "Bench Press",
+    "bounds": [
+      53,
+      506,
+      1028,
+      716
+    ],
+    "edge": "left",
+    "tap_px": [
+      56,
+      611
+    ],
+    "expected": "Record exercise",
+    "observed": true,
+    "labels": [
+      "Back",
+      "Record exercise",
+      "Bench Press",
+      "Chest \u00b7 Barbell",
+      "LAST TIME\nDec 8, 2026\n3 \u00d7 5 @ 110 lb",
+      "TODAY\u2019S PERFORMANCE",
+      "Decrease Weight (lb)",
+      "Increase Weight (lb)",
+      "3",
+      "Decrease Sets",
+      "Increase Sets",
+      "8",
+      "Decrease Reps per set",
+      "Increase Reps per set",
+      "Estimated 1RM: \u2014\nAn estimate from your logged lifts, not a fitness assessment.",
+      "Save entry"
+    ]
+  },
+  {
+    "target": "Decrease Sets",
+    "bounds": [
+      786,
+      1086,
+      912,
+      1212
+    ],
+    "edge": "right",
+    "tap_px": [
+      908,
+      1149
+    ],
+    "expected": "2",
+    "observed": true,
+    "labels": [
+      "Back",
+      "Record exercise",
+      "Bench Press",
+      "Chest \u00b7 Barbell",
+      "LAST TIME\nDec 8, 2026\n3 \u00d7 5 @ 110 lb",
+      "TODAY\u2019S PERFORMANCE",
+      "Decrease Weight (lb)",
+      "Increase Weight (lb)",
+      "2",
+      "Decrease Sets",
+      "Increase Sets",
+      "8",
+      "Decrease Reps per set",
+      "Increase Reps per set",
+      "Estimated 1RM: \u2014\nAn estimate from your logged lifts, not a fitness assessment.",
+      "Save entry"
+    ]
+  },
+  {
+    "target": "Increase Sets",
+    "bounds": [
+      912,
+      1086,
+      1038,
+      1212
+    ],
+    "edge": "left",
+    "tap_px": [
+      915,
+      1149
+    ],
+    "expected": "3",
+    "observed": true,
+    "labels": [
+      "Back",
+      "Record exercise",
+      "Bench Press",
+      "Chest \u00b7 Barbell",
+      "LAST TIME\nDec 8, 2026\n3 \u00d7 5 @ 110 lb",
+      "TODAY\u2019S PERFORMANCE",
+      "Decrease Weight (lb)",
+      "Increase Weight (lb)",
+      "3",
+      "Decrease Sets",
+      "Increase Sets",
+      "8",
+      "Decrease Reps per set",
+      "Increase Reps per set",
+      "Estimated 1RM: \u2014\nAn estimate from your logged lifts, not a fitness assessment.",
+      "Save entry"
+    ]
+  },
+  {
+    "target": "Save entry",
+    "bounds": [
+      42,
+      1790,
+      1038,
+      1926
+    ],
+    "edge": "bottom",
+    "tap_px": [
+      540,
+      1922
+    ],
+    "expected": "Enter a weight above 0 and up to 2000 lb.",
+    "observed": true,
+    "labels": [
+      "Back",
+      "Record exercise",
+      "Bench Press",
+      "Chest \u00b7 Barbell",
+      "LAST TIME\nDec 8, 2026\n3 \u00d7 5 @ 110 lb",
+      "TODAY\u2019S PERFORMANCE",
+      "Decrease Weight (lb)",
+      "Increase Weight (lb)",
+      "Enter a weight above 0 and up to 2000 lb.",
+      "3",
+      "Decrease Sets",
+      "Increase Sets",
+      "8",
+      "Decrease Reps per set",
+      "Increase Reps per set",
+      "Estimated 1RM: \u2014\nAn estimate from your logged lifts, not a fitness assessment.",
+      "Save entry"
+    ]
+  },
+  {
+    "target": "Change goal",
+    "bounds": [
+      84,
+      1383,
+      996,
+      1509
+    ],
+    "edge": "left",
+    "tap_px": [
+      87,
+      1446
+    ],
+    "expected": "Weekly workout goal",
+    "observed": true,
+    "labels": [
+      "Weekly workout goal",
+      "A week runs Monday to Sunday.",
+      "1 session a week",
+      "2 sessions a week",
+      "3 sessions a week",
+      "4 sessions a week",
+      "5 sessions a week",
+      "6 sessions a week",
+      "7 sessions a week",
+      "No weekly goal",
+      "Scrim"
+    ]
+  },
+  {
+    "target": "Sign out",
+    "bounds": [
+      42,
+      1970,
+      1038,
+      2106
+    ],
+    "edge": "left",
+    "tap_px": [
+      45,
+      2038
+    ],
+    "expected": "Welcome back",
+    "observed": true,
+    "labels": [
+      "REP RANK",
+      "Welcome back",
+      "Show password",
+      "Sign in",
+      "Forgot password?",
+      "New here? Create an account"
+    ]
+  },
+  {
+    "target": "Show password",
+    "bounds": [
+      828,
+      1196,
+      954,
+      1322
+    ],
+    "edge": "right",
+    "tap_px": [
+      950,
+      1259
+    ],
+    "expected": "Hide password",
+    "observed": true,
+    "labels": [
+      "REP RANK",
+      "Welcome back",
+      "Hide password",
+      "Sign in",
+      "Forgot password?",
+      "New here? Create an account"
+    ]
+  },
+  {
+    "target": "Hide password",
+    "bounds": [
+      828,
+      1196,
+      954,
+      1322
+    ],
+    "edge": "right",
+    "tap_px": [
+      950,
+      1259
+    ],
+    "expected": "Show password",
+    "observed": true,
+    "labels": [
+      "REP RANK",
+      "Welcome back",
+      "Show password",
+      "Sign in",
+      "Forgot password?",
+      "New here? Create an account"
+    ]
+  },
+  {
+    "target": "Sign in",
+    "bounds": [
+      126,
+      1395,
+      954,
+      1532
+    ],
+    "edge": "bottom",
+    "tap_px": [
+      540,
+      1528
+    ],
+    "expected": "Enter a valid email address.",
+    "observed": true,
+    "labels": [
+      "REP RANK",
+      "Welcome back",
+      "Enter a valid email address.",
+      "Show password",
+      "Enter your password.",
+      "Sign in",
+      "Forgot password?",
+      "New here? Create an account"
+    ]
+  }
+]

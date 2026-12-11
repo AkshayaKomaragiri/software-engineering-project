@@ -1,0 +1,7 @@
+Command: supabase test db --workdir <isolated-workdir>
+Target: local stack (127.0.0.1:56322)
+supabase/tests/database/sync_entry.test.sql ... ok
+supabase/tests/database/workout_rls.test.sql .. ok
+All tests successful.
+Files=2, Tests=85,  0 wallclock secs ( 0.03 usr  0.02 sys +  0.01 cusr  0.02 csys =  0.08 CPU)
+Result: PASS

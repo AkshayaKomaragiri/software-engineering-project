@@ -19,6 +19,27 @@ The [hosted regression report](hosted-regression.md) records launch and API read
 
 On the verified local Android build at the tested application SHA, Today, History, Progress, and Account stretched during a held drag at the scroll boundary. All four returned pixel-for-pixel to their starting content after release in the sampled content region. This matches Android Material 3 overscroll. The four screens remained navigable through portrait → landscape → portrait. In landscape, dragging dismissed the search keyboard and exposed results while preserving the query. Workout entry retained 135 lb, 3 sets, and 8 reps through rotation and keyboard dismissal, displayed 171 lb estimated 1RM, and exposed Save after scrolling. The draft was discarded. No persistent UI defect was reproduced, and no application source correction was necessary. This investigation does not change the formal inventory or tested SHA. [Flutter scroll behavior](https://api.flutter.dev/flutter/material/MaterialScrollBehavior-class.html)
 
+## Final-schema local database verification
+
+A disposable local project on port 56322 used the six SQL migrations and two database test files from PR #42 head `1b725f66abb91ee6eec3a4b7f583d23b36ef08aa`. These files match PR #41 and the tested application commit. Supabase CLI 3.6.0 completed `supabase db reset --no-seed` and `supabase test db`. The isolated config used separate ports and project ID, and skipped the untracked seed path. The receipt migration `20261205000000` was present in migration history.
+
+| Suite | Assertions | Passed | Failed |
+| --- | ---: | ---: | ---: |
+| `sync_entry.test.sql` (T-SYNC-11 through T-SYNC-19) | 20 | 20 | 0 |
+| `workout_rls.test.sql` | 65 | 65 | 0 |
+| Total | 85 | 85 | 0 |
+
+The sync SQL output independently confirmed an assertion for every ID from T-SYNC-11 to T-SYNC-19. See the [sanitized reset log](evidence/final-schema-pgtap/reset.log), [sanitized pgTAP harness log](evidence/final-schema-pgtap/pgtap.log), [per-assertion sync output](evidence/final-schema-pgtap/sync-entry-assertions.tap), and [schema provenance and SHA-256 manifest](evidence/final-schema-pgtap/schema-provenance.json). The configured seed file was absent from the tracked tree. The disposable run skipped seeding and the tests supplied their own fixtures. This local final-schema run supplements the earlier 65/65 result and does not change the Flutter CI metrics or the revised acceptance inventory. It checks the database boundary. Client reconnect scheduling, the outstanding T14 two-emulator cases, hosted migration state and authenticated hosted workflows remain governed by their separate evidence.
+
+## PR #37 logging and prior-performance limitations
+
+[Anshika acknowledged both edge cases](https://github.com/AkshayaKomaragiri/software-engineering-project/pull/37#issuecomment-7604380153). They remain follow-up work on the tested candidate. This audit confirmed the code paths by inspection. It did not run a new app-level regression for either case.
+
+- **UC-02 / ADR-02, editing an entry deleted on another device.** An edit form can retain a live snapshot after a remote tombstone is applied. When the session still resolves, such as when another live entry remains, `updateEntry` checks the session date and saves the snapshot with a newer timestamp without re-reading the specific entry. The deleted entry can reappear. A follow-up should re-read the entry, reject a tombstoned or missing record, and test this on two devices signed in to the same synthetic account.
+- **FR-03 / UC-01, previous performance across same-day sessions.** `latestPerformance` selects the newest matching entry within the first matching session in History order, then stops. With multiple sessions on one day, that may return an older lift for the selected exercise. A follow-up should compare the matching live entries across sessions by workout day and entry time. The existing T04 pass covers its observed fixture and leaves this same-day variant open.
+
+See [update and session lookup](https://github.com/AkshayaKomaragiri/software-engineering-project/blob/1fa3336/rep_rank/lib/workout/components/logging/rep_rank_workout_logging_service.dart#L101-L155) and [prior-performance selection](https://github.com/AkshayaKomaragiri/software-engineering-project/blob/1fa3336/rep_rank/lib/workout/components/logging/rep_rank_workout_logging_service.dart#L170-L188).
+
 ## Historical PR #25 draft
 
 The [original contribution draft at the PR #25 merge](https://github.com/AkshayaKomaragiri/software-engineering-project/blob/7e0ab4a765f53813fffba4e1ad3486d8aaf3bdbb/docs/p3/veda-p3-submission-drafts.md) is preserved. Its earlier execution statuses are historical. Use this index for final candidate results. The draft is absent from the evidence branch base, so this notice links to it without duplicating the historical document.

@@ -8,10 +8,10 @@ privacy policy. Release workout access still requires a reviewed policy.
 
 ## Android development setup
 
-Follow the [repository quick start](../README.md#quick-start-for-the-p3-android-build)
-to select the revision, configure hosted Supabase in the ignored `.env`, and
-run on an emulator. The quick start also covers the optional local stack for
-isolated testing and the limits of hosted verification. Open this directory
+Follow the [repository quick start](../README.md#1-prerequisites)
+to select the revision, configure Supabase in the ignored `.env`, and run on an
+emulator. It covers the local stack used for the verified workout flow and the
+limits of hosted verification. Open this directory
 (`rep_rank/`) in VS Code. Windows desktop builds also require Windows desktop
 C++ build tools.
 
@@ -21,7 +21,11 @@ Run these optional development checks from this directory:
 flutter analyze --no-pub
 flutter test --no-pub --reporter expanded
 flutter test --no-pub --coverage --branch-coverage --reporter expanded
+dart run tool/complexity.dart --max 10 lib
 ```
+
+See the [database test instructions](../README.md#8-development-checks) for the
+disposable local Supabase suite.
 
 The build copies only validated public settings into an extractable app asset. Keep service-role keys, database passwords and other privileged secrets out of app configuration. A checkout without `.env` can still build and run tests, and the app shows a setup message when the effective URL or key is missing or invalid. Explicit `--dart-define` and `--dart-define-from-file` values override the corresponding defaults. Stop and rerun Flutter after editing `.env`.
 
